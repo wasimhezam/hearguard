@@ -122,7 +122,12 @@ def main(argv: list[str] | None = None) -> int:
             ext = Path(info.filename).suffix.lower()
             if ext in SKIP_AUDIO and not args.extract_audio:
                 continue
-            target = args.extract_dir / info.filename
+            rel = Path(info.filename)
+            if rel.parts and rel.parts[0] == "upload_folder":
+                rel = Path(*rel.parts[1:])
+            if not rel.parts:
+                continue
+            target = args.extract_dir / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             if target.is_file() and target.stat().st_size == info.file_size:
                 extracted.append(str(target))

@@ -98,8 +98,8 @@ def windows_for_trial(
 
 
 def build_windowed_dataset(
-    eeg_trials: np.ndarray,
-    envelopes: np.ndarray,
+    eeg_trials,
+    envelopes,
     labels: np.ndarray,
     fs: float,
     window_s: float,
@@ -108,27 +108,33 @@ def build_windowed_dataset(
 ) -> WindowedAAD:
     """Build a flat WindowedAAD over all trials.
 
-    eeg_trials: (n_trials, C, T); envelopes: (n_trials, K, T); labels: (n_trials,).
+    eeg_trials: sequence of (C, T_i) arrays (lengths may differ);
+    envelopes: sequence of (K, T_i) arrays; labels: (n_trials,).
     """
-    eeg_trials = np.asarray(eeg_trials, dtype=np.float32)
-    envelopes = np.asarray(envelopes, dtype=np.float32)
     labels = np.asarray(labels)
-    if eeg_trials.ndim != 3 or envelopes.ndim != 3:
-        raise ValueError("expected eeg (N,C,T) and envelopes (N,K,T)")
-    if eeg_trials.shape[0] != envelopes.shape[0] or labels.shape[0] != eeg_trials.shape[0]:
+    n_trials = len(labels)
+    if len(eeg_trials) != n_trials or len(envelopes) != n_trials:
         raise ValueError("trial counts differ")
+    if trial_ids is not None and len(trial_ids) != n_trials:
+        raise ValueError("trial_ids length mismatch")
 
     xs, envs, ys, trials, starts = [], [], [], [], []
-    for i in range(eeg_trials.shape[0]):
+    for i in range(n_trials):
+        eeg_trial = np.asarray(eeg_trials[i], dtype=np.float32)
+        env_trial = np.asarray(envelopes[i], dtype=np.float32)
+        if eeg_trial.ndim != 2 or env_trial.ndim != 2:
+            raise ValueError("expected each eeg (C,T) and envelope (K,T)")
         xw, ew, sw = windows_for_trial(
-            eeg_trials[i], envelopes[i], int(labels[i]), fs, window_s, hop_s
+            eeg_trial, env_trial, int(labels[i]), fs, window_s, hop_s
         )
         if xw.shape[0] == 0:
             continue
         xs.append(xw)
         envs.append(ew)
         ys.append(np.full(xw.shape[0], int(labels[i]), dtype=np.int64))
-        trials.append(np.full(xw.shape[0], i if trial_ids is None else int(trial_ids[i]), dtype=np.int64))
+        trials.append(
+            np.full(xw.shape[0], i if trial_ids is None else int(trial_ids[i]), dtype=np.int64)
+        )
         starts.append(sw.astype(np.int64))
 
     if not xs:
