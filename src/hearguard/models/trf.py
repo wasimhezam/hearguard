@@ -172,6 +172,79 @@ class TRFDecoder:
         target = self._target(env_t)
         return float(pearson(rec, target, dim=-1).mean())
 
+    def fit_trials(
+        self,
+        eeg_trials,
+        env_trials,
+        eeg_val_trials=None,
+        env_val_trials=None,
+    ) -> "TRFDecoder":
+        """Fit on ragged trials: sequences of (C, T_i) EEG and (T_i,) attended envelopes.
+
+        Trials may differ in length. If validation trials are given and `alpha` is None,
+        the ridge penalty maximising mean validation correlation is chosen. The model is
+        fitted on the union of all training samples in float64.
+        """
+        if len(eeg_trials) != len(env_trials):
+            raise ValueError("trial count mismatch")
+        xs, ys = [], []
+        for eeg_i, env_i in zip(eeg_trials, env_trials):
+            e = torch.as_tensor(np.asarray(eeg_i), dtype=torch.float64)
+            v = torch.as_tensor(np.asarray(env_i), dtype=torch.float64)
+            if v.ndim == 2:
+                if v.shape[0] != 1:
+                    raise ValueError("env_trials must be (T,) attended envelopes")
+                v = v[0]
+            xs.append(self._design(e))
+            ys.append(self._target(v))
+        x = torch.cat(xs, dim=0)
+        y = torch.cat(ys, dim=0)
+        y = (y - y.mean()) / y.std().clamp_min(1e-8)
+        x = self._standardize(x, fit=True)
+
+        if self.alpha is not None:
+            alphas = [self.alpha]
+        elif eeg_val_trials is not None and env_val_trials is not None:
+            alphas = list(self.alphas)
+        else:
+            alphas = [self.alphas[len(self.alphas) // 2]]
+
+        best = None
+        for alpha in alphas:
+            w, b = self._solve(x, y, alpha)
+            self.w, self.bias = w, b
+            score = 0.0
+            if eeg_val_trials is not None and env_val_trials is not None:
+                scores = []
+                for eeg_i, env_i in zip(eeg_val_trials, env_val_trials):
+                    v = np.asarray(env_i)
+                    if v.ndim == 2:
+                        v = v[0]
+                    rec = self.reconstruct(np.asarray(eeg_i))
+                    tgt = self._target(torch.as_tensor(v, dtype=torch.float32))
+                    scores.append(float(pearson(rec.detach(), tgt, dim=-1)))
+                score = float(np.mean(scores)) if scores else 0.0
+            if best is None or score > best[0]:
+                best = (score, alpha, w.clone(), b)
+        _, self.alpha, self.w, self.bias = best
+        return self
+
+    def decide_batch(
+        self, eeg: np.ndarray | torch.Tensor, envelopes: np.ndarray | torch.Tensor
+    ) -> torch.Tensor:
+        """Candidate scores for a batch: eeg (N,C,T), envelopes (N,K,T) -> (N,K)."""
+        eeg_t = _as_tensor(eeg)
+        env_t = _as_tensor(envelopes)
+        if eeg_t.ndim != 3 or env_t.ndim != 3:
+            raise ValueError("expected eeg (N,C,T) and envelopes (N,K,T)")
+        if eeg_t.shape[0] != env_t.shape[0]:
+            raise ValueError("batch sizes differ")
+        rec = self.reconstruct(eeg_t)  # (N, L)
+        target = self._target(env_t)  # (N, K, L)
+        if target.shape[-1] != rec.shape[-1]:
+            raise ValueError("envelope and reconstruction lengths differ")
+        return pearson(target, rec.unsqueeze(1), dim=-1)
+
     def decide(
         self, eeg: np.ndarray | torch.Tensor, envelopes: np.ndarray | torch.Tensor
     ) -> torch.Tensor:

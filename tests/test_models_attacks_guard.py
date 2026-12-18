@@ -71,6 +71,24 @@ def test_trf_alpha_selection_runs():
     assert dec.alpha in (0.1, 10.0)
 
 
+def test_trf_ragged_trials_fit_and_decide_batch():
+    fs = 256.0
+    eeg, env = _synthetic_trf(seed=4, n_trials=8, t=1536)
+    eeg_list = [eeg[i, :, : 1024 + (i % 3) * 200] for i in range(8)]
+    env_list = [env[i, : 1024 + (i % 3) * 200] for i in range(8)]
+    dec = TRFDecoder(fs=fs, lags_s=(0.0, 0.2), n_lags=16, alphas=(0.1, 10.0))
+    dec.fit_trials(eeg_list[:5], env_list[:5], eeg_list[5:7], env_list[5:7])
+    assert dec.alpha in (0.1, 10.0)
+    # batch decision on aligned windows
+    xb = torch.tensor(eeg[5:7])
+    env0 = torch.tensor(env[5:7])
+    rng = np.random.default_rng(0)
+    env1 = torch.tensor(bandpass_filter(rng.standard_normal(env[5:7].shape), fs, 0.5, 4.0).astype(np.float32))
+    scores = dec.decide_batch(xb, torch.stack([env0, env1], dim=1))
+    assert scores.shape == (2, 2)
+    assert (scores[:, 0] > scores[:, 1]).all()
+
+
 def test_margin_objective_is_differentiable():
     fs = 256.0
     eeg, env = _synthetic_trf(seed=3, n_trials=10, t=1024)
