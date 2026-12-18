@@ -1,18 +1,29 @@
-# M2 — compact EEGNet-style binary attended-speaker classifier (CPU)
-status: draft
-model: m2_eegnet
+# M2 — EEGNet-style match-mismatch AAD classifier (CPU)
+status: draft  # locked on Day 3 (2026-12-20) as prereg-v1
+model: m2_match_mismatch
+rationale: >
+  Imperial is a diotic task with trial-specific speech pairs, so an EEG-only
+  classifier is not identifiable. M2 scores each candidate envelope against an
+  EEGNet-style EEG embedding (cosine similarity, learned temperature).
 preprocess:
   bandpass_hz: [0.5, 8.0]
+  envelope_bandpass_hz: [0.5, 4.0]  # fixed before modelling
+  envelope_power: 0.3
   window_s: [1, 2, 5]
   primary_window_s: 2
 architecture:
+  eeg_encoder: eegnet
   F1: 8
   D: 2
   F2: 16
-  temporal_kernel: 64
+  emb_dim: 64
+  temporal_kernel_s: 0.25
+  spatial_kernel: 16
   dropout: 0.25
+  envelope_encoder: conv1d_2layer
+  init_logit_scale: 10.0
 training:
-  optimizer: adam
+  optimizer: adamw
   lr: 0.001
   weight_decay: 0.0001
   batch_size: 32
@@ -20,3 +31,4 @@ training:
   early_stopping_patience: 10
   seeds: [0, 1, 2]
   device: cpu
+  candidate_order: randomized_per_window_fixed_seed

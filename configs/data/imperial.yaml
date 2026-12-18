@@ -9,12 +9,22 @@ file: "data/raw/imperial/icl_earEEG_dataset.zip"
 bytes: 560863717
 md5: "84692382ccc59a513e78188acd4ad667"
 fs_hz: 256
-participants: 18
+participants: 19  # HDF5 has sub-000..sub-018; the paper reports 18 participants
 signal: ear-EEG
-# Fill from Day-2 inspection (do not guess): channels, units, trial count, labels.
-channels: null
-n_trials: null
-label_mapping: null
+channels: 2  # left_ear, right_ear
+units: "arbitrary (per-trial RMS ~1.0; not uV)"
+n_trials: 16
+empty_trials: ["sub-002/trial_01"]
+task: diotic two-talker listening; attend one narrator, ignore the other
+labels: "attended speech is the trial_XX_attended.wav stream; ignored speech is trial_XX_ignored.wav"
+audio_fs_hz: 44100
+audio_format: "mono IEEE float32 WAV, aligned to EEG onset"
+trial_duration_s_range: [134.6, 240.0]
 notes: >
-  Audio and EEG are aligned in the source archive; resample audio-derived
-  features to 256 Hz. 18 participants per arXiv:2401.05187.
+  HDF5 layout: /channels [left_ear,right_ear], /fs b'256',
+  /eeg/sub-XXX/trial_YY shape (2, n_samples) float64. 19 subjects x 16 trials = 304
+  slots, 303 non-empty; values standardized per trial (RMS ~1.0, peaks up to ~22).
+  Audio: 32 WAVs, same 16 trial pairs for all subjects; resample envelopes to 256 Hz.
+  Candidate order is randomized per window with a fixed seed in M2; decisions are
+  mapped back to attended/ignored. Paper reports 18 participants; sensitivity
+  excluding sub-000 (or the incomplete sub-002) will be reported.

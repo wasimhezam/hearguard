@@ -10,6 +10,7 @@ import argparse
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from hearguard.utils import verify_file
@@ -42,20 +43,43 @@ def fetch_metadata(timeout: int = 60) -> dict:
     return meta
 
 
-def download(out: Path, force: bool = False) -> Path:
+def download(out: Path, force: bool = False, attempts: int = 30) -> Path:
+    """Download with resume-after-reset until the archive verifies.
+
+    Zenodo resets long connections intermittently on this network; `curl -C -`
+    resumes from the partial file on each attempt instead of restarting.
+    """
     out.parent.mkdir(parents=True, exist_ok=True)
     if not force and verify_file(out, EXPECTED_SIZE, EXPECTED_MD5):
         print(f"[ok] already present and verified: {out} ({EXPECTED_SIZE} bytes)")
         return out
-    cmd = [
-        "curl", "-4", "-L", "--fail", "--retry", "5", "--retry-delay", "3",
-        "--connect-timeout", "30", "--max-time", "3600",
-        "-A", "hearguard-data", "-o", str(out), FILE_URL,
-    ]
-    print("[run]", " ".join(cmd))
-    subprocess.run(cmd, check=True)
+    if force and out.exists():
+        out.unlink()
+
+    for attempt in range(1, attempts + 1):
+        have = out.stat().st_size if out.is_file() else 0
+        if have > EXPECTED_SIZE:
+            raise SystemExit(f"[fail] {out} is larger than expected; remove it and re-download")
+        if have == EXPECTED_SIZE:
+            break
+        cmd = [
+            "curl", "-4", "-L", "--fail", "-C", "-",
+            "--connect-timeout", "30", "--max-time", "900",
+            "-A", "hearguard-data", "-o", str(out), FILE_URL,
+        ]
+        print(f"[attempt {attempt}] resuming from {have / 1e6:.1f} MB")
+        rc = subprocess.run(cmd).returncode
+        now = out.stat().st_size if out.is_file() else 0
+        print(f"[attempt {attempt}] curl rc={rc}, now {now / 1e6:.1f} MB")
+        if rc != 0:
+            time.sleep(min(5 * attempt, 30))
+
     if not verify_file(out, EXPECTED_SIZE, EXPECTED_MD5):
-        raise SystemExit(f"[fail] verification failed for {out}; remove and re-download")
+        size = out.stat().st_size if out.is_file() else 0
+        raise SystemExit(
+            f"[fail] verification failed for {out} (size={size}, expected={EXPECTED_SIZE}); "
+            "re-run the script to resume"
+        )
     print(f"[ok] downloaded and verified MD5={EXPECTED_MD5} size={EXPECTED_SIZE}")
     return out
 

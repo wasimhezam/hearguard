@@ -9,20 +9,25 @@ this repository.
 |---|---|
 | DOI | `10.5281/zenodo.10260082` (Zenodo record `10260082`) |
 | Title | Imperial College Ear-EEG Dataset for Auditory Attention Decoding |
-| Version | Record snapshot served 18 Dec 2026; last-modified header 2026-11-08 |
+| Version | Record snapshot served 18 Dec 2026; created 2023-12-05 |
 | License | **CC-BY-4.0** (attribution required) |
+| Creators | Thornton, Michael (Imperial College London); Reichenbach, Tobias (FAU); Mandic, Danilo (Imperial College London) |
 | Source paper | arXiv `2401.05187` — "Comparison of linear and nonlinear methods for decoding selective attention to speech from ear-EEG recordings" |
-| Participants | 18 (per arXiv abstract) |
-| Signal | Ear-EEG; 256 Hz |
-| Stimuli | Two-talker listening with aligned speech audio; audio files included |
+| Participants | **19 subjects in the HDF5** (`sub-000`…`sub-018`); the source paper abstract reports 18 participants — discrepancy to report; sensitivity analyses excluding `sub-000` and the incomplete `sub-002` planned |
+| Signal | 2 ear-EEG channels (`left_ear`, `right_ear`); 256 Hz; units arbitrary (per-trial RMS ≈ 1.0, peaks up to ≈ 22; not µV) |
+| Task | Diotic two-talker listening: attend to one narrator while ignoring the other; 16 trials per subject |
+| Trials | 19 × 16 = 304 slots; **303 non-empty** (`sub-002/trial_01` has shape `(2, 0)`); durations 134.6–240.0 s |
+| Labels | Per trial, attended speech = `trial_XX_attended.wav`, ignored speech = `trial_XX_ignored.wav`; candidate order is randomized per window with a fixed seed in M2 and mapped back to attended/ignored for scoring |
+| Audio | 32 WAV files (16 attended + 16 ignored pairs), mono IEEE float32, 44.1 kHz, aligned to EEG onset (e.g. trial_01: 36,751 EEG samples = 143.56 s = 6,331,001 audio samples); resample envelopes to 256 Hz |
 | Archive | `icl_earEEG_dataset.zip` |
 | Size / checksum | 560,863,717 bytes; MD5 `84692382ccc59a513e78188acd4ad667` |
+| HDF5 layout | `/channels` (`left_ear`, `right_ear`), `/fs` = `b'256'`, `/eeg/sub-XXX/trial_YY` float64 shape `(2, n_samples)`; no attrs beyond these |
 | Access | `https://zenodo.org/records/10260082` (Zenodo API; IPv4 needed on this machine) |
 | Local path | `data/raw/imperial/icl_earEEG_dataset.zip` (git-ignored) |
 | Use | Research; cite dataset and source paper; no endorsement by the authors |
 
-Fields to confirm from the archive on Day 2: channel count, units, trial count, label
-encoding, audio format and alignment. Nothing in this table about those fields is assumed.
+All values above were read from the downloaded archive/HDF5 on 18 Dec 2026, not assumed.
+Units are arbitrary because signals are standardized per trial; no µV claim is made.
 
 ## 2. Replication: Fuglsang et al. EEG & audio dataset for AAD
 
