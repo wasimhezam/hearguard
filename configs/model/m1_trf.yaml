@@ -1,0 +1,17 @@
+# M1 — linear stimulus reconstruction (TRF/ridge) + envelope-correlation decision
+status: draft
+model: m1_trf
+preprocess:
+  bandpass_hz: [0.5, 8.0]
+  notch_hz: null
+features:
+  envelope: "hilbert_abs_power_0.3"  # fixed in Day-3 freeze
+  lags_s: [0.0, 0.25]
+  n_lags: 32
+decision:
+  window_s: [1, 2, 5]
+  primary_window_s: 2
+  correlation: pearson
+regularization:
+  alphas: [0.01, 0.1, 1.0, 10.0, 100.0]
+  select_on: inner_validation

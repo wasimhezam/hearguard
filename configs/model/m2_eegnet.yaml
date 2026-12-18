@@ -1,0 +1,22 @@
+# M2 — compact EEGNet-style binary attended-speaker classifier (CPU)
+status: draft
+model: m2_eegnet
+preprocess:
+  bandpass_hz: [0.5, 8.0]
+  window_s: [1, 2, 5]
+  primary_window_s: 2
+architecture:
+  F1: 8
+  D: 2
+  F2: 16
+  temporal_kernel: 64
+  dropout: 0.25
+training:
+  optimizer: adam
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 32
+  epochs: 60
+  early_stopping_patience: 10
+  seeds: [0, 1, 2]
+  device: cpu

@@ -1,0 +1,20 @@
+# Imperial College Ear-EEG Dataset for AAD — primary dataset
+status: draft  # locked on Day 3 (2026-12-20) as prereg-v1
+name: imperial_ear_eeg_aad
+doi: "10.5281/zenodo.10260082"
+zenodo_record: 10260082
+license: "CC-BY-4.0"
+source_paper_arxiv: "2401.05187"
+file: "data/raw/imperial/icl_earEEG_dataset.zip"
+bytes: 560863717
+md5: "84692382ccc59a513e78188acd4ad667"
+fs_hz: 256
+participants: 18
+signal: ear-EEG
+# Fill from Day-2 inspection (do not guess): channels, units, trial count, labels.
+channels: null
+n_trials: null
+label_mapping: null
+notes: >
+  Audio and EEG are aligned in the source archive; resample audio-derived
+  features to 256 Hz. 18 participants per arXiv:2401.05187.

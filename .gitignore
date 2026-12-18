@@ -1,0 +1,36 @@
+# Data — never commit raw or processed datasets
+data/raw/
+data/processed/
+data/interim/
+data/external/
+
+# Environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Generated results (regenerate from frozen configs; keep .gitkeep)
+results/figures/*
+!results/figures/.gitkeep
+results/tables/*
+!results/tables/.gitkeep
+
+# Large artifacts and local logs
+*.zip
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.pt
+*.pth
+*.wav
+*.mp4
+*.log
+.DS_Store

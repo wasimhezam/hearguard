@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hearguard"
+version = "0.1.0"
+description = "Adversarial-robustness benchmark and lightweight guard for auditory-attention neurosteering"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Wasim Hezam" }]
+dependencies = [
+  "numpy",
+  "scipy",
+  "scikit-learn",
+  "h5py",
+  "matplotlib",
+  "pandas",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

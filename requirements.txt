@@ -1,0 +1,10 @@
+# HearGuard top-level runtime dependencies (versions pinned in requirements.lock)
+numpy
+scipy
+scikit-learn
+h5py
+matplotlib
+pandas
+
+# Day 6+ neural decoder (install CPU wheel separately):
+# torch --index-url https://download.pytorch.org/whl/cpu

@@ -1,0 +1,22 @@
+# A1 — band-limited PGD evasion (primary attack); A3 — calibration poisoning
+status: draft
+attack:
+  name: pgd
+  psr_db_grid: [-30, -20, -10, -6, 0]
+  primary_psr_db: -10
+  band_hz: [1.0, 8.0]
+  steps: 40
+  step_size: "2.5x budget / steps"  # implemented in attack module
+  restarts: 1
+  targeted: false
+  project_after_each_step: true
+  random_noise_control: true
+  sham_control: true
+poisoning:
+  corrupt_fraction_grid: [0.01, 0.05, 0.10, 0.20]
+  primary_corrupt_fraction: 0.10
+  calibration_trials: 30
+  selection: random
+notes: >
+  Budgets, bands, steps and primary tier are frozen before test-set evaluation.
+  Random-noise control is matched on PSR and frequency band.

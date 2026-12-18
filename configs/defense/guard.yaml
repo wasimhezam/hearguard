@@ -1,0 +1,30 @@
+# D2 — lightweight runtime guard + D1 adversarial training (combined = D4)
+status: draft
+guard:
+  features:
+    - band_power_1_4
+    - band_power_4_8
+    - band_power_8_13
+    - spectral_flatness
+    - rms
+    - kurtosis
+    - max_abs
+    - channel_cov_det
+    - model_disagreement
+    - decision_margin
+    - decision_entropy
+    - temporal_disagreement_k
+  detector: logistic_regression
+  train_on: source_subjects_clean_plus_synthetic_artifacts
+  threshold_calibration: target_subject_clean_calibration_only
+  max_clean_abstention: 0.15
+  leave_one_attack_family_out: true
+adversarial_training:
+  enabled: true
+  psr_db: -10
+  band_hz: [1.0, 8.0]
+  mix_clean: 0.5
+  mix_adversarial: 0.5
+latency:
+  report: [median_ms, p95_ms]
+  target_added_median_ms: 50

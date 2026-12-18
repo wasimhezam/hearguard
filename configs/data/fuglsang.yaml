@@ -1,0 +1,14 @@
+# Fuglsang et al. EEG & audio AAD dataset — replication
+status: draft  # locked on Day 3 (2026-12-20) as prereg-v1
+name: fuglsang_aad
+doi: "10.5281/zenodo.1199011"
+zenodo_record: 1199010
+license: "CC-BY-NC-4.0"
+file: "data/raw/fuglsang/DATA_preproc.zip"
+fs_hz: 512
+participants: 18
+channels: 64
+signal: scalp-EEG (Biosemi)
+notes: >
+  Research/non-commercial use only; do not redistribute. Preprocessed archive
+  only (raw EEG archive is not needed). Labels: attended speaker.
