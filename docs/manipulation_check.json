@@ -1,0 +1,83 @@
+{
+  "config": {
+    "data": "fuglsang",
+    "processed": "data/processed/fuglsang",
+    "window": 2.0,
+    "subjects": [
+      "S1",
+      "S2"
+    ],
+    "fold": 0,
+    "psr_db": -10.0,
+    "band": [
+      1.0,
+      8.0
+    ],
+    "steps": 40,
+    "step_scale": 2.5,
+    "restarts": 1,
+    "max_windows": 300,
+    "threads": 4,
+    "out": "/tmp/opencode/manipulation_check.json"
+  },
+  "results": [
+    {
+      "subject": "S1",
+      "fold": 0,
+      "n_windows": 250,
+      "clean_correct": 153,
+      "clean_accuracy": 0.612,
+      "max_abs_score_change": 1.2427239418029785,
+      "summary": {
+        "n_clean_correct": 153,
+        "asr": 0.9869281045751634,
+        "random_wrong_rate": 0.08496732026143791,
+        "excess_wrong_rate": 0.9019607843137255,
+        "decision_change_rate": 0.9869281045751634,
+        "attacked_selective_accuracy": 0.008,
+        "attacked_coverage": 1.0,
+        "clean_accuracy": 0.612
+      },
+      "attack_info": {
+        "objective_mean": 0.903988778591156,
+        "psr_db_mean": -10.0,
+        "psr_db_min": -10.000000953674316,
+        "psr_db_max": -9.999998092651367,
+        "steps": 40,
+        "restarts": 1
+      },
+      "fit_seconds": 8.39053375200001,
+      "attack_seconds": 4.461457024999618,
+      "random_seconds": 0.15731974899972556
+    },
+    {
+      "subject": "S2",
+      "fold": 0,
+      "n_windows": 250,
+      "clean_correct": 151,
+      "clean_accuracy": 0.604,
+      "max_abs_score_change": 1.4283161163330078,
+      "summary": {
+        "n_clean_correct": 151,
+        "asr": 1.0,
+        "random_wrong_rate": 0.2119205298013245,
+        "excess_wrong_rate": 0.7880794701986755,
+        "decision_change_rate": 1.0,
+        "attacked_selective_accuracy": 0.0,
+        "attacked_coverage": 1.0,
+        "clean_accuracy": 0.604
+      },
+      "attack_info": {
+        "objective_mean": 1.2460228204727173,
+        "psr_db_mean": -10.0,
+        "psr_db_min": -10.000000953674316,
+        "psr_db_max": -9.999999046325684,
+        "steps": 40,
+        "restarts": 1
+      },
+      "fit_seconds": 7.810063332000027,
+      "attack_seconds": 4.492584330999307,
+      "random_seconds": 0.08422068100026081
+    }
+  ]
+}

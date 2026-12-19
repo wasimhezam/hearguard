@@ -1,17 +1,26 @@
 # M1 — linear stimulus reconstruction (TRF/ridge) + envelope-correlation decision
-status: draft
+# Primary model candidate (decided by validation only; see protocol §5/§8).
+status: locked-in-prereg-v1  # frozen 19 Dec 2026 (validation-only G1 passed)
 model: m1_trf
+role: primary
 preprocess:
-  bandpass_hz: [0.5, 8.0]
-  notch_hz: null
+  bandpass_hz: [0.5, 8.0]        # applied to EEG per trial (and to Imperial envelopes)
+  notch_hz: null                 # Fuglsang preprocessed data already 50 Hz filtered
+  fuglsang_input: "authors' preprocessed EEG at 64 Hz + wavA/wavB envelopes"
+  imperial_input: "HDF5 ear-EEG at 256 Hz + Hilbert-power-0.3 envelopes resampled to 256 Hz"
+  onset_variant: "examined on development-subject inner validation before freeze"
 features:
-  envelope: "hilbert_abs_power_0.3"  # fixed in Day-3 freeze
+  envelope: "as provided (Fuglsang) / Hilbert amplitude^0.3 (Imperial)"
+  lag_direction: "post-stimulus EEG: envelope(t) is predicted from EEG(t + lag), lag >= 0"
   lags_s: [0.0, 0.25]
-  n_lags: 32
+  n_lags: "auto = round((lags_hi - lags_lo) * fs) + 1  (17 at 64 Hz; 65 at 256 Hz)"
+  target_coverage: "first T - max_lag samples; reconstruction has length T - max_lag"
 decision:
   window_s: [1, 2, 5]
   primary_window_s: 2
   correlation: pearson
 regularization:
   alphas: [0.01, 0.1, 1.0, 10.0, 100.0]
+  objective: "mean squared error + alpha * ||w||^2; Gram normalised by n_samples (sample-size independent scale)"
   select_on: inner_validation
+  solver: "closed-form ridge in float64 (torch.linalg.solve on Gram/n + diag(alpha))"

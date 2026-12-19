@@ -19,7 +19,7 @@ import h5py
 import numpy as np
 from scipy.io import wavfile
 
-from hearguard.data.windows import WindowedAAD, build_windowed_dataset
+from hearguard.data.windows import WindowedAAD, build_aligned_windows
 from hearguard.signal import bandpass_filter, resample_to
 
 DEFAULT_ROOT = Path("data/raw/imperial/extracted")
@@ -187,16 +187,10 @@ def windows_for_subject(
         n = min(arr.shape[-1], env.shape[-1])
         eeg_list.append(arr[:, :n])
         env_list.append(env[:, :n])
-    ds = build_windowed_dataset(
-        eeg_list, env_list, np.zeros(len(trials), dtype=np.int64),
-        fs=data.fs, window_s=window_s, hop_s=hop_s, trial_ids=np.array(trials),
+    return build_aligned_windows(
+        eeg_list, env_list, fs=data.fs, window_s=window_s, hop_s=hop_s,
+        trial_ids=np.array(trials), seed=seed,
     )
-    rng = np.random.default_rng(seed)
-    swapped = rng.random(len(ds)) < 0.5
-    env = ds.env.copy()
-    env[swapped] = env[swapped][:, ::-1, :]
-    y = np.where(swapped, 1, 0).astype(np.int64)
-    return WindowedAAD(x=ds.x, y=y, env=env, trial=ds.trial, starts=ds.starts)
 
 
 def save_windows(ds: WindowedAAD, path: str | Path) -> Path:

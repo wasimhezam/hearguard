@@ -1,14 +1,17 @@
 # M2 — EEGNet-style match-mismatch AAD classifier (CPU)
-status: draft  # locked on Day 3 (2026-12-20) as prereg-v1
+# Secondary nonlinear comparator to M1 (see protocol §5).
+status: pre-registered-secondary  # reduced comparator per prereg-v1
 model: m2_match_mismatch
 rationale: >
-  Imperial is a diotic task with trial-specific speech pairs, so an EEG-only
+  Each trial has its own pair of speech streams (Fuglsang: attended wavA and
+  unattended wavB; Imperial: attended/ignored trial WAVs), so an EEG-only binary
   classifier is not identifiable. M2 scores each candidate envelope against an
-  EEGNet-style EEG embedding (cosine similarity, learned temperature).
+  EEGNet-style EEG embedding by cosine similarity with a learned temperature;
+  softmax over the two candidates gives the attended-speaker decision.
 preprocess:
   bandpass_hz: [0.5, 8.0]
-  envelope_bandpass_hz: [0.5, 4.0]  # fixed before modelling
-  envelope_power: 0.3
+  envelopes: "Fuglsang: dataset-provided wavA/wavB (already 64 Hz) band-passed 0.5-8 Hz;
+              Imperial: Hilbert amplitude^0.3 resampled to 256 Hz band-passed 0.5-8 Hz"
   window_s: [1, 2, 5]
   primary_window_s: 2
 architecture:
@@ -17,7 +20,7 @@ architecture:
   D: 2
   F2: 16
   emb_dim: 64
-  temporal_kernel_s: 0.25
+  temporal_kernel_s: 0.25       # samples = round(0.25 * fs): 16 at 64 Hz, 64 at 256 Hz
   spatial_kernel: 16
   dropout: 0.25
   envelope_encoder: conv1d_2layer
@@ -29,6 +32,7 @@ training:
   batch_size: 32
   epochs: 60
   early_stopping_patience: 10
+  early_stopping_metric: inner_validation_loss
   seeds: [0, 1, 2]
   device: cpu
   candidate_order: randomized_per_window_fixed_seed

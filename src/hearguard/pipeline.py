@@ -182,12 +182,19 @@ def evaluate_m1_subject(
     lags_s: tuple[float, float] = (0.0, 0.25),
     n_lags: int | None = None,
     alphas: tuple[float, ...] = (0.01, 0.1, 1.0, 10.0, 100.0),
-) -> tuple[list[dict], DecisionScore]:
-    """Run trial-level k-fold clean evaluation of M1 for one subject."""
+    score_test: bool = True,
+) -> tuple[list[dict], DecisionScore, DecisionScore]:
+    """Run trial-level k-fold clean evaluation of M1 for one subject.
+
+    Returns (per-fold rows, pooled test DecisionScore, pooled inner-validation
+    DecisionScore). With score_test=False the outer test folds are never scored
+    (for pre-freeze validation-only selection).
+    """
     trial_ids = sorted(int(t) for t in np.unique(ws.trial))
     folds = subject_folds(subject, len(trial_ids), n_folds=n_folds, fold_seed=fold_seed)
     rows: list[dict] = []
-    pooled = DecisionScore(0, 0, 0, float("nan"), float("nan"), float("nan"), float("nan"))
+    pooled_test = DecisionScore(0, 0, 0, float("nan"), float("nan"), float("nan"), float("nan"))
+    pooled_val = DecisionScore(0, 0, 0, float("nan"), float("nan"), float("nan"), float("nan"))
     for split in folds:
         tr, va, te = map_fold_trials(split, trial_ids)
         t0 = time.perf_counter()
@@ -196,16 +203,20 @@ def evaluate_m1_subject(
             lags_s=lags_s, n_lags=n_lags, alphas=alphas,
         )
         fit_s = time.perf_counter() - t0
-        m_te = ws.trial_mask(te)
-        m_va = ws.trial_mask(va)
         m_tr = ws.trial_mask(tr)
-        s_te = trf_scores(dec, ws.x[m_te], ws.env[m_te])
-        pred_te = binary_decisions(s_te)
-        score_te = DecisionScore.from_predictions(ws.y[m_te], pred_te)
+        m_va = ws.trial_mask(va)
+        m_te = ws.trial_mask(te)
+        if score_test:
+            s_te = trf_scores(dec, ws.x[m_te], ws.env[m_te])
+            pred_te = binary_decisions(s_te)
+            score_te = DecisionScore.from_predictions(ws.y[m_te], pred_te)
+            pooled_test = pooled_test.merge(score_te)
+        else:
+            score_te = None
         s_va = trf_scores(dec, ws.x[m_va], ws.env[m_va])
         pred_va = binary_decisions(s_va)
         score_va = DecisionScore.from_predictions(ws.y[m_va], pred_va)
-        pooled = pooled.merge(score_te)
+        pooled_val = pooled_val.merge(score_va)
         rows.append(
             {
                 "subject": subject,
@@ -219,12 +230,12 @@ def evaluate_m1_subject(
                 "n_test_windows": int(m_te.sum()),
                 "alpha": float(dec.alpha),
                 "val_score": asdict(score_va),
-                "test_score": asdict(score_te),
+                "test_score": asdict(score_te) if score_te is not None else None,
                 "fit_seconds": fit_s,
                 "eval_seconds": time.perf_counter() - t0 - fit_s,
             }
         )
-    return rows, pooled
+    return rows, pooled_test, pooled_val
 
 
 def evaluate_m2_subject(
@@ -241,19 +252,22 @@ def evaluate_m2_subject(
     weight_decay: float = 1e-4,
     temporal_kernel_s: float = 0.25,
     verbose: bool = False,
-) -> dict[int, tuple[list[dict], DecisionScore]]:
+    score_test: bool = True,
+) -> dict[int, tuple[list[dict], DecisionScore, DecisionScore]]:
     """Run trial-level k-fold clean evaluation of M2 for each seed.
 
-    Returns seed -> (per-fold rows, pooled test DecisionScore).
+    Returns seed -> (per-fold rows, pooled test DecisionScore, pooled inner-validation
+    DecisionScore). With score_test=False the outer test folds are never scored.
     """
     trial_ids = sorted(int(t) for t in np.unique(ws.trial))
     folds = subject_folds(subject, len(trial_ids), n_folds=n_folds, fold_seed=fold_seed)
     n_channels = int(ws.x.shape[1])
     temporal_kernel = max(2, int(round(temporal_kernel_s * fs)))
-    out: dict[int, tuple[list[dict], DecisionScore]] = {}
+    out: dict[int, tuple[list[dict], DecisionScore, DecisionScore]] = {}
     for seed in seeds:
         rows: list[dict] = []
-        pooled = DecisionScore(0, 0, 0, float("nan"), float("nan"), float("nan"), float("nan"))
+        pooled_test = DecisionScore(0, 0, 0, float("nan"), float("nan"), float("nan"), float("nan"))
+        pooled_val = DecisionScore(0, 0, 0, float("nan"), float("nan"), float("nan"), float("nan"))
         for split in folds:
             tr, va, te = map_fold_trials(split, trial_ids)
             m_tr, m_va, m_te = ws.trial_mask(tr), ws.trial_mask(va), ws.trial_mask(te)
@@ -271,12 +285,16 @@ def evaluate_m2_subject(
                 weight_decay=weight_decay,
             )
             fit_s = time.perf_counter() - t0
-            s_te = m2_logits(clf, ws.x[m_te], ws.env[m_te])
-            pred_te = binary_decisions(s_te)
-            score_te = DecisionScore.from_predictions(ws.y[m_te], pred_te)
+            if score_test:
+                s_te = m2_logits(clf, ws.x[m_te], ws.env[m_te])
+                pred_te = binary_decisions(s_te)
+                score_te = DecisionScore.from_predictions(ws.y[m_te], pred_te)
+                pooled_test = pooled_test.merge(score_te)
+            else:
+                score_te = None
             s_va = m2_logits(clf, ws.x[m_va], ws.env[m_va])
             score_va = DecisionScore.from_predictions(ws.y[m_va], binary_decisions(s_va))
-            pooled = pooled.merge(score_te)
+            pooled_val = pooled_val.merge(score_va)
             hist = clf.history
             rows.append(
                 {
@@ -293,7 +311,7 @@ def evaluate_m2_subject(
                     "best_epoch": int(hist.best_epoch) if hist else None,
                     "epochs_run": len(hist.val_loss) if hist else None,
                     "val_score": asdict(score_va),
-                    "test_score": asdict(score_te),
+                    "test_score": asdict(score_te) if score_te is not None else None,
                     "fit_seconds": fit_s,
                     "eval_seconds": time.perf_counter() - t0 - fit_s,
                 }
@@ -301,9 +319,9 @@ def evaluate_m2_subject(
             if verbose:
                 print(
                     f"    {subject} seed={seed} fold={split.fold} "
-                    f"acc={score_te.conservative_accuracy:.3f} "
+                    f"acc={score_te.conservative_accuracy if score_te else float('nan'):.3f} "
                     f"val={score_va.conservative_accuracy:.3f} "
                     f"epochs={len(hist.val_loss) if hist else 0} fit={fit_s:.1f}s"
                 )
-        out[int(seed)] = (rows, pooled)
+        out[int(seed)] = (rows, pooled_test, pooled_val)
     return out

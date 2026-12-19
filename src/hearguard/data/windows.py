@@ -8,6 +8,7 @@ non-overlapping by default (hop = window).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -146,3 +147,53 @@ def build_windowed_dataset(
         trial=np.concatenate(trials, axis=0),
         starts=np.concatenate(starts, axis=0),
     )
+
+
+def build_aligned_windows(
+    eeg_trials,
+    env_trials,
+    fs: float,
+    window_s: float,
+    hop_s: float | None = None,
+    trial_ids: np.ndarray | None = None,
+    seed: int = 0,
+) -> WindowedAAD:
+    """Build windows for a two-candidate AAD task with randomized candidate order.
+
+    `eeg_trials`: sequence of (C, T_i); `env_trials`: sequence of (2, T_i) with candidate 0
+    attended and candidate 1 ignored. For each window the two candidates are swapped with
+    probability 0.5 using a deterministic RNG seeded with `seed`, and `y` is set to the
+    post-swap index of the attended candidate. Decisions are scored against `y`.
+    """
+    n = len(env_trials)
+    if n == 0:
+        raise ValueError("no trials given")
+    hid = np.zeros(n, dtype=np.int64) if trial_ids is None else np.asarray(trial_ids)
+    ds = build_windowed_dataset(
+        eeg_trials, env_trials, np.zeros(n, dtype=np.int64),
+        fs=fs, window_s=window_s, hop_s=hop_s, trial_ids=hid,
+    )
+    if ds.env.shape[1] != 2:
+        raise ValueError(f"expected 2 candidate envelopes, got {ds.env.shape[1]}")
+    rng = np.random.default_rng(seed)
+    swapped = rng.random(len(ds)) < 0.5
+    env = ds.env.copy()
+    env[swapped] = env[swapped][:, ::-1, :]
+    y = np.where(swapped, 1, 0).astype(np.int64)
+    return WindowedAAD(x=ds.x, y=y, env=env, trial=ds.trial, starts=ds.starts)
+
+
+def save_windows(ds: WindowedAAD, path: str | Path) -> Path:
+    """Save a WindowedAAD archive (x, y, env, trial, starts) as .npz."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(path, x=ds.x, y=ds.y, env=ds.env, trial=ds.trial, starts=ds.starts)
+    return path
+
+
+def load_windows(path: str | Path) -> WindowedAAD:
+    """Load a WindowedAAD archive saved by `save_windows`."""
+    with np.load(path) as d:
+        return WindowedAAD(
+            x=d["x"], y=d["y"], env=d["env"], trial=d["trial"], starts=d["starts"]
+        )

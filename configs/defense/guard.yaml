@@ -1,5 +1,5 @@
 # D2 — lightweight runtime guard + D1 adversarial training (combined = D4)
-status: draft
+status: locked-in-prereg-v1  # frozen 19 Dec 2026 (validation-only G1 passed)
 guard:
   features:
     - band_power_1_4

@@ -1,0 +1,47 @@
+{
+  "subject": "S1",
+  "fold": 0,
+  "window_s": 2.0,
+  "check": "inner-validation windows only",
+  "clean_correct": {
+    "scores": [
+      -0.17429864406585693,
+      0.6104118227958679
+    ],
+    "label": 1,
+    "decision": 1
+  },
+  "clean_incorrect": {
+    "scores": [
+      0.18833690881729126,
+      0.08116348087787628
+    ],
+    "label": 1,
+    "decision": 0
+  },
+  "exact_tie": {
+    "scores": [
+      0.5,
+      0.5
+    ],
+    "decision": -1
+  },
+  "silent": {
+    "scores": [
+      -0.17429864406585693,
+      0.6104118227958679
+    ],
+    "silent": true,
+    "decision": -1
+  },
+  "attacked_flip": {
+    "scores": [
+      0.17617066204547882,
+      -0.08681271970272064
+    ],
+    "label": 1,
+    "decision": 0,
+    "psr_db_measured": -10.0
+  },
+  "passed": true
+}

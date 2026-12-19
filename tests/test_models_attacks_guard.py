@@ -71,6 +71,19 @@ def test_trf_alpha_selection_runs():
     assert dec.alpha in (0.1, 10.0)
 
 
+def test_trf_uses_post_stimulus_lags():
+    """The decoder must look at EEG *after* the envelope (neural response latency)."""
+    eeg, env = _synthetic_trf(seed=5, n_trials=16, t=2048)
+    dec = TRFDecoder(fs=256.0, lags_s=(0.0, 0.2), n_lags=16).fit(
+        eeg[:10], env[:10], eeg[10:13], env[10:13]
+    )
+    w = dec.w.detach().numpy().reshape(len(dec.lags), -1)
+    peak = int(dec.lags[int(np.argmax(np.linalg.norm(w, axis=1)))])
+    # synthetic data were generated with a 12-sample (47 ms) EEG delay
+    assert 8 <= peak <= 16
+    assert dec.score(eeg[13:], env[13:]) > 0.8
+
+
 def test_trf_ragged_trials_fit_and_decide_batch():
     fs = 256.0
     eeg, env = _synthetic_trf(seed=4, n_trials=8, t=1536)
@@ -115,8 +128,8 @@ def test_pgd_matches_budget_and_increases_objective():
 
     def objective(z):
         rec = dec.reconstruct(z)
-        c_att = pearson(att[:, dec.max_lag :], rec, dim=-1)
-        c_una = pearson(una[:, dec.max_lag :], rec, dim=-1)
+        c_att = pearson(dec._target(att), rec, dim=-1)
+        c_una = pearson(dec._target(una), rec, dim=-1)
         return c_una - c_att
 
     budget = AttackBudget(psr_db=-10.0, band_hz=(1.0, 8.0))

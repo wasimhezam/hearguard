@@ -59,14 +59,22 @@ def test_cache_roundtrip_and_m1_pipeline(tmp_path):
     folds = subject_folds("sub-001", 6, n_folds=5, fold_seed=0)
     assert len(folds) == 5
 
-    rows, pooled = evaluate_m1_subject(
+    rows, pooled, pooled_val = evaluate_m1_subject(
         ws2, eeg_by, env_by, fs=fs, subject="sub-001", n_folds=5,
         lags_s=(0.0, 0.2), n_lags=16, alphas=(0.1, 1.0, 10.0),
     )
     assert len(rows) == 5
     assert pooled.n == len(ws2)
+    assert pooled_val.n > 0
     # each trial is tested exactly once across folds
     tested = sorted(t for r in rows for t in r["test_trials"])
     assert tested == [1, 2, 3, 4, 5, 6]
+    # validation-only mode must not score outer test folds
+    rows_v, pooled_v, pooled_val2 = evaluate_m1_subject(
+        ws2, eeg_by, env_by, fs=fs, subject="sub-001", n_folds=5,
+        lags_s=(0.0, 0.2), n_lags=16, alphas=(0.1, 1.0, 10.0), score_test=False,
+    )
+    assert pooled_v.n == 0 and pooled_val2.n == pooled_val.n
+    assert all(r["test_score"] is None for r in rows_v)
     # synthetic coupling should be learned (sanity of pipeline, not of real EEG)
     assert pooled.conservative_accuracy > 0.7

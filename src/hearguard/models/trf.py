@@ -70,36 +70,121 @@ class TRFDecoder:
         """Lagged design matrix for one trial: (T - max_lag, C * n_lags)."""
         if eeg.ndim != 2:
             raise ValueError(f"expected (channels, time), got {tuple(eeg.shape)}")
-        c, t = eeg.shape
+        return self._design_batch(eeg.unsqueeze(0))[0]
+
+    def _design_batch(self, eeg: torch.Tensor) -> torch.Tensor:
+        """Vectorized lagged design for a batch (N, C, T) -> (N, T-max_lag, C*n_lags).
+
+        The decoder is a backward (stimulus-reconstruction) model: the speech envelope
+        at time t is predicted from post-stimulus EEG at times t + lag, where `lag` in
+        `lags` spans the neural-response delay (e.g. 0-250 ms). Columns are lag-major,
+        then channel (lags[0] channels 0..C-1, lags[1] channels 0..C-1, ...). Target
+        length is T - max_lag (the last max_lag envelope samples have no EEG coverage).
+        """
+        if eeg.ndim != 3:
+            raise ValueError(f"expected (trials, channels, time), got {tuple(eeg.shape)}")
+        n, c, t = eeg.shape
         t_out = t - self.max_lag
         if t_out <= 0:
             raise ValueError(f"trial too short: {t} samples for max lag {self.max_lag}")
-        cols = [
-            eeg[:, self.max_lag - lag : self.max_lag - lag + t_out] for lag in self.lags
-        ]
-        return torch.cat(cols, dim=0).T  # (t_out, C*n_lags)
+        device = eeg.device
+        lags = torch.as_tensor(self.lags, dtype=torch.long, device=device)
+        offsets = lags.unsqueeze(1)  # (K, 1): EEG at t + lag
+        cols = torch.arange(t_out, device=device).unsqueeze(0)  # (1, t_out)
+        idx = offsets + cols  # (K, t_out)
+        gathered = eeg[:, :, idx]  # (N, C, K, t_out)
+        return gathered.permute(0, 3, 2, 1).reshape(n, t_out, c * lags.numel())
 
     def _target(self, env: torch.Tensor) -> torch.Tensor:
-        return env[..., self.max_lag :]
+        """Envelope samples with full post-stimulus EEG coverage: env[..., :T-max_lag]."""
+        t_out = env.shape[-1] - self.max_lag
+        if t_out <= 0:
+            raise ValueError(f"envelope too short: {env.shape[-1]} samples for max lag {self.max_lag}")
+        return env[..., :t_out]
 
     def _standardize(self, x: torch.Tensor, fit: bool = False) -> torch.Tensor:
         if fit:
             self.feat_mean = x.mean(dim=0)
             self.feat_std = x.std(dim=0).clamp_min(1e-8)
+            # safe in-place: x is a freshly stacked local matrix owned by the caller
+            return x.sub_(self.feat_mean).div_(self.feat_std)
         if self.feat_mean is None or self.feat_std is None:
             raise RuntimeError("decoder is not fitted")
         return (x - self.feat_mean) / self.feat_std
 
     def _solve(self, x: torch.Tensor, y: torch.Tensor, alpha: float) -> tuple[torch.Tensor, float]:
-        # x already standardized, y already z-scored, both float64
-        x_aug = torch.cat([x, torch.ones(x.shape[0], 1, dtype=x.dtype)], dim=1)
-        gram = x_aug.T @ x_aug
-        reg = torch.full((x_aug.shape[1],), float(alpha), dtype=x.dtype)
-        reg[-1] = 0.0  # do not penalise the intercept
-        gram = gram + torch.diag(reg)
-        rhs = x_aug.T @ y
-        sol = torch.linalg.solve(gram, rhs)
-        return sol[:-1], float(sol[-1])
+        w, b, _ = self._solve_many(x, y, [alpha])[0]
+        return w, b
+
+    def _solve_many(
+        self, x: torch.Tensor, y: torch.Tensor, alphas
+    ) -> list[tuple[torch.Tensor, float, float]]:
+        """Solve ridge for several penalties while reusing the Gram matrix.
+
+        x is already standardized, y already z-scored, both float64. The Gram matrix is
+        normalised by the number of samples so that `alpha` is on a sample-size-
+        independent scale (mean squared error + alpha * ||w||^2). The intercept is not
+        penalised and is appended analytically (no augmented copy of x).
+        """
+        n = float(x.shape[0])
+        p = x.shape[1]
+        gram = torch.empty((p + 1, p + 1), dtype=x.dtype, device=x.device)
+        gram[:p, :p] = (x.T @ x) / n
+        mean_x = x.mean(dim=0)
+        gram[:p, p] = mean_x
+        gram[p, :p] = mean_x
+        gram[p, p] = 1.0
+        rhs = torch.empty((p + 1,), dtype=x.dtype, device=x.device)
+        rhs[:p] = (x.T @ y) / n
+        rhs[p] = y.mean()
+        reg = torch.zeros((p + 1,), dtype=x.dtype, device=x.device)
+        out = []
+        for alpha in alphas:
+            reg[:p] = float(alpha)
+            sol = torch.linalg.solve(gram + torch.diag(reg), rhs)
+            out.append((sol[:p], float(sol[p]), float(alpha)))
+        return out
+
+    def _stack_trials(self, eeg_trials, env_trials) -> tuple[torch.Tensor, torch.Tensor]:
+        """Build concatenated float64 design/target matrices for ragged trials."""
+        if len(eeg_trials) != len(env_trials):
+            raise ValueError("trial count mismatch")
+        lengths: list[int] = []
+        n_channels = None
+        for e_raw, v_raw in zip(eeg_trials, env_trials):
+            e = np.asarray(e_raw)
+            v = np.asarray(v_raw)
+            if e.ndim != 2:
+                raise ValueError("each trial must be (channels, time)")
+            if v.ndim == 2:
+                if v.shape[0] != 1:
+                    raise ValueError("env_trials must be (T,) attended envelopes")
+                v = v[0]
+            if v.ndim != 1:
+                raise ValueError("env_trials must be (T,) attended envelopes")
+            if e.shape[-1] != v.shape[-1]:
+                raise ValueError("EEG and envelope lengths differ")
+            if n_channels is None:
+                n_channels = int(e.shape[0])
+            elif int(e.shape[0]) != n_channels:
+                raise ValueError("channel count differs across trials")
+            lengths.append(int(e.shape[-1]) - self.max_lag)
+        if any(n <= 0 for n in lengths):
+            raise ValueError(f"trial too short for max lag {self.max_lag}")
+        total = int(sum(lengths))
+        p = int(self.lags.size) * int(n_channels or 0)
+        x = torch.empty((total, p), dtype=torch.float64)
+        y = torch.empty((total,), dtype=torch.float64)
+        pos = 0
+        for e_raw, v_raw, n in zip(eeg_trials, env_trials, lengths):
+            e = torch.as_tensor(np.asarray(e_raw), dtype=torch.float64)
+            v = torch.as_tensor(np.asarray(v_raw), dtype=torch.float64)
+            if v.ndim == 2:
+                v = v[0]
+            x[pos : pos + n] = self._design(e)
+            y[pos : pos + n] = self._target(v)
+            pos += n
+        return x, y
 
     def fit(
         self,
@@ -120,10 +205,9 @@ class TRFDecoder:
         if eeg.shape[0] != env.shape[0]:
             raise ValueError("trial count mismatch")
 
-        xs = [self._design(eeg[i]) for i in range(eeg.shape[0])]
-        ys = [self._target(env[i]) for i in range(env.shape[0])]
-        x = torch.cat(xs, dim=0)
-        y = torch.cat(ys, dim=0)
+        x, y = self._stack_trials(
+            [eeg[i] for i in range(eeg.shape[0])], [env[i] for i in range(env.shape[0])]
+        )
         y = (y - y.mean()) / y.std().clamp_min(1e-8)
         x = self._standardize(x, fit=True)
 
@@ -135,8 +219,7 @@ class TRFDecoder:
             alphas = [self.alphas[len(self.alphas) // 2]]
 
         best = None
-        for alpha in alphas:
-            w, b = self._solve(x, y, alpha)
+        for w, b, alpha in self._solve_many(x, y, alphas):
             self.w, self.bias = w, b
             score = 0.0
             if eeg_val is not None and env_val is not None:
@@ -146,8 +229,30 @@ class TRFDecoder:
         _, self.alpha, self.w, self.bias = best
         return self
 
+    def _conv_params(self, dtype: torch.dtype, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
+        """Fold feature standardization into a (1, C, max_lag+1) convolution kernel."""
+        if self.w is None or self.feat_mean is None or self.feat_std is None:
+            raise RuntimeError("decoder is not fitted")
+        w = self.w.to(device=device, dtype=dtype)
+        mu = self.feat_mean.to(device=device, dtype=dtype)
+        sd = self.feat_std.to(device=device, dtype=dtype)
+        k = int(self.lags.size)
+        c = int(w.numel() // k)
+        w_eff = (w.reshape(k, c) / sd.reshape(k, c))  # (K, C)
+        mu2 = mu.reshape(k, c)
+        kernel = torch.zeros((c, self.max_lag + 1), dtype=dtype, device=device)
+        pos = torch.as_tensor(self.lags, dtype=torch.long, device=device)
+        kernel[:, pos] = w_eff.transpose(0, 1)
+        bias = torch.as_tensor(self.bias, dtype=dtype, device=device) - (mu2 * w_eff).sum()
+        return kernel.unsqueeze(0), bias
+
     def reconstruct(self, eeg: np.ndarray | torch.Tensor) -> torch.Tensor:
-        """Reconstruct the attended envelope for one trial or a batch."""
+        """Reconstruct the attended envelope for one trial or a batch.
+
+        Equivalent to applying the standardized lagged design matrix and weights, but
+        implemented as a single 1-D convolution with the standardization folded into the
+        kernel. This keeps training, attacks and evaluation fast on CPU.
+        """
         if self.w is None:
             raise RuntimeError("decoder is not fitted")
         eeg_t = _as_tensor(eeg)
@@ -156,11 +261,12 @@ class TRFDecoder:
             eeg_t = eeg_t.unsqueeze(0)
         if eeg_t.ndim != 3:
             raise ValueError("expected (channels, time) or (trials, channels, time)")
-        outs = []
-        for i in range(eeg_t.shape[0]):
-            x = self._standardize(self._design(eeg_t[i]))
-            outs.append(x @ self.w + self.bias)
-        out = torch.stack(outs, dim=0)
+        if eeg_t.shape[-1] <= self.max_lag:
+            raise ValueError(
+                f"trial too short: {eeg_t.shape[-1]} samples for max lag {self.max_lag}"
+            )
+        kernel, bias = self._conv_params(eeg_t.dtype, eeg_t.device)
+        out = torch.nn.functional.conv1d(eeg_t.contiguous(), kernel).squeeze(1) + bias
         return out[0] if single else out
 
     def score(self, eeg: np.ndarray | torch.Tensor, env: np.ndarray | torch.Tensor) -> float:
@@ -187,18 +293,7 @@ class TRFDecoder:
         """
         if len(eeg_trials) != len(env_trials):
             raise ValueError("trial count mismatch")
-        xs, ys = [], []
-        for eeg_i, env_i in zip(eeg_trials, env_trials):
-            e = torch.as_tensor(np.asarray(eeg_i), dtype=torch.float64)
-            v = torch.as_tensor(np.asarray(env_i), dtype=torch.float64)
-            if v.ndim == 2:
-                if v.shape[0] != 1:
-                    raise ValueError("env_trials must be (T,) attended envelopes")
-                v = v[0]
-            xs.append(self._design(e))
-            ys.append(self._target(v))
-        x = torch.cat(xs, dim=0)
-        y = torch.cat(ys, dim=0)
+        x, y = self._stack_trials(eeg_trials, env_trials)
         y = (y - y.mean()) / y.std().clamp_min(1e-8)
         x = self._standardize(x, fit=True)
 
@@ -210,8 +305,7 @@ class TRFDecoder:
             alphas = [self.alphas[len(self.alphas) // 2]]
 
         best = None
-        for alpha in alphas:
-            w, b = self._solve(x, y, alpha)
+        for w, b, alpha in self._solve_many(x, y, alphas):
             self.w, self.bias = w, b
             score = 0.0
             if eeg_val_trials is not None and env_val_trials is not None:

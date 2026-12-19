@@ -7,10 +7,11 @@ EEG-based auditory attention decoding (AAD) in neurosteered hearing aids. It is 
 built solo, CPU-first, on public de-identified datasets for the International BCI Award
 2027 (BCI Technology Innovation Award; eligibility to be confirmed).
 
-> **Status: Day 1 (18 December 2026) — scaffolding.** No experimental results exist yet.
-> Nothing in this repository is a result or a claim about performance. The analysis
-> protocol will be frozen as `prereg-v1` on Day 3 (20 December 2026); results freeze on
-> 9 January 2027.
+> **Status: Day 2 (19 December 2026) — preregistration frozen.** The analysis protocol
+> is frozen as `prereg-v1` (`docs/protocol.md`) before attack/defense held-out
+> evaluation. Clean M1 validation-only baselines on Fuglsang are available (see
+> `docs/day1_log.md`); confirmatory outer-test and attack/defense results are pending
+> and will be added as they are produced. Results freeze: 9 January 2027.
 
 ## Why
 
@@ -52,9 +53,9 @@ Public datasets are downloaded from Zenodo; nothing licensed is committed here.
 
 | Dataset | Zenodo | License | Local role |
 |---|---|---|---|
-| Imperial College Ear-EEG Dataset for AAD | `10.5281/zenodo.10260082` | CC-BY-4.0 | Primary |
-| Fuglsang et al. EEG & audio dataset for AAD | Zenodo record `1199010` | CC-BY-NC-4.0 | Replication |
-| AASD spontaneous attention switching | `10.5281/zenodo.24460140` | CC-BY-4.0 | Optional |
+| Fuglsang et al. EEG & audio dataset for AAD | `10.5281/zenodo.1199011` (concept `1199010`) | CC-BY-NC-4.0 | Primary candidate (64-ch scalp EEG, 64 Hz preprocessed) |
+| Imperial College Ear-EEG Dataset for AAD | `10.5281/zenodo.10260082` | CC-BY-4.0 | Ear-EEG boundary/secondary (source paper: ~55% at 5 s) |
+| AASD spontaneous attention switching | `10.5281/zenodo.24460140` | CC-BY-4.0 | Optional stretch external check |
 
 See `docs/data_statement.md` for provenance, checksums and use restrictions.
 
@@ -63,11 +64,12 @@ See `docs/data_statement.md` for provenance, checksums and use restrictions.
 ```bash
 uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -e ".[dev]"
-# optional, for neural decoders (Day 6+):
+# CPU PyTorch (2.16.0+cpu installed from the CPU wheel index / local wheel):
 # uv pip install --python .venv/bin/python torch --index-url https://download.pytorch.org/whl/cpu
 
 PYTHONPATH=src .venv/bin/python scripts/download_imperial.py
-PYTHONPATH=src .venv/bin/pytest -q
+PYTHONPATH=src .venv/bin/python scripts/download_fuglsang.py
+PYTHONPATH=src .venv/bin/python -m pytest -q
 ```
 
 Network note: on this machine IPv6 to some hosts is unreliable; the download script

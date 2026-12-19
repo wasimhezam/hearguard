@@ -86,7 +86,7 @@ def walk_h5(h5: h5py.File, max_depth: int = 3) -> list[dict]:
                     pass
         row["attrs"] = _attrs(obj)
         rows.append(row)
-        if depth < max_depth:
+        if depth < max_depth and isinstance(obj, h5py.Group):
             for child_name, child in obj.items():
                 visit(f"{name}/{child_name}" if name else child_name, child, depth + 1)
 

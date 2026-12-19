@@ -1,5 +1,5 @@
 # A1 — band-limited PGD evasion (primary attack); A3 — calibration poisoning
-status: draft
+status: locked-in-prereg-v1  # frozen 19 Dec 2026 (validation-only G1 passed)
 attack:
   name: pgd
   psr_db_grid: [-30, -20, -10, -6, 0]

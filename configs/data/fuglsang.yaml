@@ -1,14 +1,44 @@
-# Fuglsang et al. EEG & audio AAD dataset — replication
-status: draft  # locked on Day 3 (2026-12-20) as prereg-v1
+# Fuglsang et al. EEG & audio dataset for auditory attention decoding — PRIMARY CANDIDATE
+# (switch at G1 depends on clean accuracy; Imperial ear-EEG is low-SNR ~55% at 5 s in the
+# source paper). Metadata verified from the Zenodo API on 18 Dec 2026.
+status: locked-in-prereg-v1  # frozen 19 Dec 2026 (validation-only G1 passed)
 name: fuglsang_aad
-doi: "10.5281/zenodo.1199011"
-zenodo_record: 1199010
-license: "CC-BY-NC-4.0"
+title: "EEG and audio dataset for auditory attention decoding"
+doi: "10.5281/zenodo.1199011"          # version record DOI (concept DOI: 10.5281/zenodo.1199010)
+concept_doi: "10.5281/zenodo.1199010"
+zenodo_record: 1199011
+license: "CC-BY-NC-4.0"                 # non-commercial research use only; no redistribution
 file: "data/raw/fuglsang/DATA_preproc.zip"
-fs_hz: 512
+file_bytes: 1838947136
+file_md5: "1c1ca1390ad99ff41c33f36ca67f8418"
+source_paper: "Fuglsang SA, Wong DDE, Hjortkjaer J (2018) EEG and audio dataset for auditory attention decoding. Zenodo. Data recorded at DTU; see Fuglsang et al. 2017 NeuroImage 156:435-444 and Wong et al. 2018 Front Neurosci 12:531"
 participants: 18
+# Original recording: 64-channel BioSemi ActiveTwo, 512 Hz.
+# DATA_preproc.zip (output of the authors' preproc_data.m) is already: 50 Hz line-noise
+# filtered, resampled to 64 Hz, 0.1 Hz high-pass, EOG-regressed/denoised, average-referenced.
+fs_hz: 64
+raw_fs_hz: 512
 channels: 64
-signal: scalp-EEG (Biosemi)
+signal: scalp-EEG (BioSemi ActiveTwo, 64 EEG channels)
+task: >
+  Normal-hearing listeners attend one of two competing speech streams (one male, one
+  female speaker, spatially separated) in trials of ~50 s, across acoustic conditions
+  (anechoic, mild reverberation, high reverberation). Single-talker trials were removed
+  by the authors' preprocessing script (trials without an unattended stream).
+labels: >
+  Each trial provides two aligned envelopes: wavA = attended stream, wavB = unattended
+  stream (candidate 0/1 before per-window randomization in this project).
+  expinfo.attend_mf (1=male, 2=female), attend_lr (1=left, 2=right).
+envelope:
+  provided_by_dataset: true   # averaged auditory-filterbank envelope: abs(...)^0.3, resampled to 64 Hz
+  wavA: attended
+  wavB: unattended
+archive_layout: >
+  DATA_preproc.zip stores 18 MATLAB v5 files (stored/uncompressed in zip):
+  S1_data_preproc.mat ... S18_data_preproc.mat (~102 MB each). Each contains a MATLAB
+  struct `data` with per-trial cells (eeg, wavA, wavB, event); exact field/shape details
+  are recorded in data_manifest after inspection.
 notes: >
-  Research/non-commercial use only; do not redistribute. Preprocessed archive
-  only (raw EEG archive is not needed). Labels: attended speaker.
+  CC-BY-NC-4.0: research/non-commercial use only; do not redistribute. Raw EEG.zip
+  (16 GB) and AUDIO.zip are NOT needed because the preprocessed archive includes
+  envelopes resampled to the EEG rate. Download via Zenodo API content URL.
