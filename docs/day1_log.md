@@ -115,3 +115,61 @@ Command: `scripts/run_clean.py --data fuglsang --model m1 --window 2|5
 - Next: confirmatory clean test run once; implement full attack/defense evaluation
   (M1 across 18 subjects, 5 folds) and start with primary A1/A3 and D1/D2/D4 pilots;
   run M2 reduced validation comparator in background if time allows.
+
+## Confirmatory clean run (post-freeze, 19 Dec 2026)
+- Command: `scripts/run_clean.py --data fuglsang --model m1 --window 2 --threads 4`
+  (default test mode; output `results/clean/fuglsang/m1_win2s/results.json`).
+- 18 subjects × 5 trial-level outer folds: mean **63.68%** conservative accuracy,
+  subject SD 3.69, 95% subject-bootstrap CI **[62.06, 65.33]**, range 59.07–71.67%,
+  coverage 100%. Values are identical to the earlier debug printout (deterministic
+  implementation); this is the formal clean result. 5 s validation-only M1 secondary
+  baseline (pre-freeze): mean 70.38%, SD 5.73, CI [67.80, 72.93] (n=18).
+
+## D2 guard recipe (development on S1 fold 0; locked before held-out defense run)
+- Guard features: 12 cheap per-window features (`hearguard.guard.extract_guard_features`).
+  A per-subject z-score (clean windows of that subject only: source subjects' own clean
+  fold-0 validation windows; target fold's clean inner-validation windows) is essential
+  because raw features have large subject offsets. Detector: standardised logistic
+  regression (C=1.0, balanced class weights, seed 0). Threshold: target clean
+  inner-validation quantile at 14% (1 pp margin under the ≤15% pre-registered abstention
+  ceiling, finite-sample safety), `method="higher"`, flags strictly above threshold.
+- Detector training data (leave-one-subject-out): 17 other subjects' clean fold-0
+  validation windows (150/subject) + matched band-limited (1–8 Hz) Gaussian noise at
+  **non-primary budgets −30, −20, −6, 0 dB** (primary −10 dB held out). Amplitude
+  scaling was tested in development and excluded: it destroys linear detector
+  sensitivity to band-limited perturbations.
+- Source feature cache: `data/processed/fuglsang/guard_source_features.npz`
+  (builder `scripts/build_guard_source_features.py`, 18×150 windows).
+- Development check (S1 fold 0 test windows only; S1 test therefore partially exposed,
+  sensitivity analysis excluding S1 will be reported): guard AUC (clean vs −10 dB PGD)
+  = 0.963; clean flag rate 15.7%; PGD flag rate 96.3%; attack ASR 98.3% → 4.55%
+  guarded (relative reduction 95.4%); clean selective accuracy 59.29% vs undefended
+  58.67% (drop −0.62 pp), coverage 84.3%; random-noise wrong rate 6.25% → 0% guarded.
+  Median guard latency to be measured separately on an idle CPU.
+
+## D1 adversarial training development (S1 fold 0; negative)
+- Protocol D1: 36 clean + 36 PGD-perturbed training trials (50/50 samples, −10 dB,
+  40 steps), ridge alpha selected on clean inner validation. S1 fold 0 result:
+  clean accuracy 58.67% → 53.0% (drop 5.7 pp); adaptive white-box PGD against D1
+  still flipped essentially all clean-correct windows (0% attacked accuracy).
+- Exploratory variants (same dev fold, not confirmatory): adversarial weight 20–50%,
+  fixed alpha 0.01–10, steps 40: clean accuracy 48–55%, adaptive attack 0–0.7%
+  attacked accuracy; transfer attacks also near-ceiling. Linear TRF adversarial
+  training is therefore expected to fail the clean-drop gate; D4 (D1+D2) is still
+  evaluated as pre-registered and D2 alone will be reported as a secondary analysis.
+- These S1 fold-0 explorations use test windows and are disclosed as development
+  exposure; all confirmatory defense runs use all 18 subjects/folds and are reported
+  separately with an S1-excluded sensitivity analysis.
+
+## Confirmatory A1 (in progress)
+- `scripts/run_a1_attacks.py` launched for all 18 subjects × 5 folds × budgets
+  {−30, −20, −10, −6, 0} dB, two workers (S1–S9, S10–S18), 2 threads each; outputs
+  `results/attacks/fuglsang/m1_win2s/a1_*.json`.
+
+## A3 poisoning pilot
+- `scripts/run_poisoning.py` S1 (30 of 36 outer-training trials as calibration set,
+  5 folds, 2 s windows): 10% envelope-swap poisoning changed test accuracy by only
+  −0.33 pp (59.67% → 59.33%). If this holds across subjects, H1b (≥5 pp at 10%) will
+  be rejected as a negative result; full 0/1/5/10/20% run planned after A1.
+- Guard code: `src/hearguard/guard_eval.py`, runners `scripts/run_d2_guard.py`,
+  `scripts/run_d1_d4.py`; new tests `tests/test_guard_eval.py` (3 tests, pass).

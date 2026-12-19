@@ -1,30 +1,50 @@
-# D2 — lightweight runtime guard + D1 adversarial training (combined = D4)
-status: locked-in-prereg-v1  # frozen 19 Dec 2026 (validation-only G1 passed)
+# D1 adversarial training + D2 lightweight runtime guard (D4 = combined)
+# Frozen before confirmatory held-out defense evaluation (prereg-v1, 19 Dec 2026).
+status: locked-before-heldout-defense-eval
 guard:
-  features:
-    - band_power_1_4
-    - band_power_4_8
-    - band_power_8_13
+  features:  # cheap per-window features, `hearguard.guard.extract_guard_features`
+    - log_band_1_4
+    - log_band_4_8
+    - log_band_8_13
     - spectral_flatness
-    - rms
+    - log_rms
     - kurtosis
-    - max_abs
-    - channel_cov_det
-    - model_disagreement
+    - log_max_abs
+    - logdet_cov
+    - model_disagreement  # 0 for M1-only deployment (documented in protocol)
     - decision_margin
     - decision_entropy
-    - temporal_disagreement_k
-  detector: logistic_regression
-  train_on: source_subjects_clean_plus_synthetic_artifacts
-  threshold_calibration: target_subject_clean_calibration_only
-  max_clean_abstention: 0.15
-  leave_one_attack_family_out: true
+    - temporal_cv
+  preprocessing: per_subject_zscore_using_clean_windows
+  detector: logistic_regression  # sklearn Pipeline(StandardScaler, LogisticRegression(C=1.0, class_weight=balanced, max_iter=2000, seed=0))
+  train_on: |
+    other-subject (leave-one-subject-out) clean inner-validation windows PLUS matched
+    band-limited (1-8 Hz) Gaussian perturbations at the non-primary A1 budgets
+    {-30, -20, -6, 0} dB. The primary -10 dB attack strength is held out, and amplitude
+    scaling / other artifacts are not in the guard training set.
+  threshold_calibration: target_subject_clean_inner_validation_only
+  calibration_abstention_ceiling: 0.15
+  calibration_quantile: 0.14  # 1 pp finite-sample margin so held-out clean abstention stays <=15%
+  leave_one_subject_out: true
+  leave_primary_budget_out_db: -10
+  source_feature_cache: data/processed/fuglsang/guard_source_features.npz
+  source_feature_builder: scripts/build_guard_source_features.py
 adversarial_training:
   enabled: true
+  model: M1 TRF
   psr_db: -10
   band_hz: [1.0, 8.0]
-  mix_clean: 0.5
-  mix_adversarial: 0.5
+  steps: 40
+  step_scale: 2.5
+  restarts: 1
+  attack_granularity: per_training_trial  # full 50 s trials, perturbed raw EEG
+  mix_clean_trials: 36
+  mix_adversarial_trials: 36  # 50/50 by samples
+  alpha_selection: inner_validation_clean_trials  # same ridge alpha grid as M1
+  evaluation_attack: adaptive_whitebox_pgd_against_final_decoder
 latency:
+  metric: added guard time per 2 s decision window on reference laptop CPU (4 cores, no GPU)
+  components: [feature_extraction, per_subject_standardisation, logistic_predict, threshold_flag]
   report: [median_ms, p95_ms]
   target_added_median_ms: 50
+  benchmark_script: scripts/bench_latency.py
