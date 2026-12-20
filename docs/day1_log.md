@@ -216,3 +216,32 @@ Command: `scripts/run_clean.py --data fuglsang --model m1 --window 2|5
   monotone but small; the linear ridge TRF with clean alpha selection is resilient to
   this attack in the frozen design. D3 (poisoning-robust calibration) is therefore not
   motivated by these data and is reported as untested/not needed.
+
+## Confirmatory D2 runtime guard (completed 20 Dec 2026)
+- `scripts/run_d2_guard.py` all 18 subjects × 5 outer folds (90 folds), two workers,
+  merged into `results/defenses/fuglsang/m1_win2s/d2_guard_results.json`. Guard trained
+  leave-one-subject-out on 17 other subjects' clean + non-primary-budget noise features
+  from `data/processed/fuglsang/guard_source_features.npz`; per-subject standardisation;
+  threshold calibrated on each fold's clean inner-validation windows at the 14%
+  quantile (calibration abstention 13.6% in every fold).
+- Primary results (subject means): attacked wrong-speaker rate **99.80%** (SD 0.35) →
+  guarded **1.64%** (SD 3.33); **relative ASR reduction 98.35%**, 95% CI [96.66, 99.65],
+  range 89.1–100%. Clean selective accuracy **63.71%** vs undefended 63.68% → drop
+  **−0.03 pp** [−0.23, 0.19], largest subject drop +0.94 pp (all subjects ≤2 pp).
+  Held-out clean abstention **14.33%** [13.23, 15.52], 6/18 subjects >15% (range
+  10.2–20.7%); conservative clean accuracy 54.60%, coverage 85.67%. Attacked windows
+  abstained 98.49%; matched-random wrong rate 14.75% → 0% guarded.
+- Sensitivity excluding S1 (development exposure): relRed 98.90%, abstention 14.41%,
+  selective drop −0.01 pp. Excluding S1+S2: 98.83%, 14.30%, +0.04 pp.
+- H2 components met so far: ASR reduction ≥50% (98.35%), clean selective drop ≤2 pp
+  (−0.03 pp), calibration/validation abstention ≤15% (13.6%), latency ≤50 ms (below).
+  Held-out clean abstention averages 14.33% but is heterogeneous (CI upper 15.52%,
+  6/18 subjects >15%); reported explicitly as a limitation of calibration on 10 trials.
+
+## Guard latency (idle CPU, single-thread; 20 Dec 2026)
+- `scripts/bench_latency.py`, S1 fold-0 clean inner-validation windows (250 windows,
+  5 passes, warm-up discarded), output `results/latency/guard_latency.json`.
+- Feature extraction median **3.805 ms** (p95 4.418), vectorise 0.009, standardise
+  0.005, logistic score 0.855, threshold 0.008; **guard total added median 4.744 ms**
+  (p95 5.432, max 6.292). M1 per-window decision 0.769 ms; decision+guard 5.510 ms
+  median. Pre-registered ≤50 ms target: PASS.
