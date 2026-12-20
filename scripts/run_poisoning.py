@@ -1,11 +1,14 @@
 """A3 calibration label poisoning (M1 primary), frozen protocol §6.
 
-For each outer fold: draw 30 calibration trials from the 36 outer-training trials,
-leave the remaining 6 training + 12 inner-validation trials for clean alpha selection,
-and never touch the outer test fold. Poisoning swaps attended/unattended envelopes of a
-nested random subset of the 30 calibration trials (p = 0, 1, 5, 10, 20%; primary 10%).
-The Gram matrix of the clean EEG design is shared across poisoning levels; only the
-target vector changes.
+For each outer fold: the trial-level 5-fold split of 60 trials gives 38 outer-training
+trials, 10 inner-validation trials and 12 outer-test trials. Draw 30 calibration trials
+from the 38 outer-training trials, leave the remaining 8 training + 10 inner-validation
+trials (18 total) for clean alpha selection, and never touch the outer test fold.
+(Protocol prose said 36 training / 6 remaining / 12 inner-validation; the actual split
+sizes are 38 / 8 / 10, a count-only erratum recorded in docs/day1_log.md.) Poisoning
+swaps attended/unattended envelopes of a nested random subset of the 30 calibration
+trials (p = 0, 1, 5, 10, 20%; primary 10%). The Gram matrix of the clean EEG design is
+shared across poisoning levels; only the target vector changes.
 """
 
 from __future__ import annotations
@@ -81,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lags", type=float, nargs=2, default=[0.0, 0.25])
     ap.add_argument("--threads", type=int, default=int(os.environ.get("HEARGUARD_THREADS", "4")))
     ap.add_argument("--out-dir", type=Path, default=None)
+    ap.add_argument("--resume", action="store_true", help="reuse completed per-subject part files")
     args = ap.parse_args(argv)
     torch.set_num_threads(max(1, args.threads))
     processed = args.processed or Path("data/processed") / args.data
@@ -88,12 +92,28 @@ def main(argv: list[str] | None = None) -> int:
     subjects = args.subjects or available_subjects(processed, args.window)
     out_dir = args.out_dir or Path("results/attacks") / args.data / f"m1_win{args.window:g}s"
     out_dir.mkdir(parents=True, exist_ok=True)
+    if args.subjects:
+        if len(subjects) > 2:
+            prefix = f"a3_{subjects[0]}-{subjects[-1]}"
+        else:
+            prefix = f"a3_{'_'.join(subjects)}"
+    else:
+        prefix = "a3_results"
+    part_dir = out_dir / "parts"
+    part_dir.mkdir(parents=True, exist_ok=True)
     t_start = time.time()
 
     per_subject: dict = {}
     all_folds: list[dict] = []
     for subj in subjects:
         t_sub = time.time()
+        part_path = part_dir / f"{prefix}_{subj}.json"
+        if args.resume and part_path.exists():
+            part = json.loads(part_path.read_text())
+            per_subject[subj] = part["per_subject"]
+            all_folds.extend(part["folds"])
+            print(f"[{subj}] resumed from {part_path}", flush=True)
+            continue
         ws = load_window_cache(processed, args.window, subj)
         ids, eeg_by, env_by = load_trial_cache(processed, subj)
         folds = subject_folds(subj, len(ids), args.n_folds, args.fold_seed)
@@ -145,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
                 row = {
                     "subject": subj, "fold": int(split.fold), "fraction": float(frac),
                     "n_poisoned": int(k), "n_calibration": int(len(cal)),
+                    "n_alpha_selection_trials": int(len(val_trials)),
                     "n_windows": int(m_te.sum()), "alpha": float(dec.alpha),
                     "accuracy": float(acc["conservative_accuracy"]),
                     "selective_accuracy": float(acc["selective_accuracy"]),
@@ -178,6 +199,17 @@ def main(argv: list[str] | None = None) -> int:
                 (clean_acc - subj_summary[str(float(frac))]["accuracy"]) * 100.0
             )
         per_subject[subj] = subj_summary
+        part_path.write_text(
+            json.dumps(
+                {
+                    "subject": subj,
+                    "per_subject": subj_summary,
+                    "folds": [r for r in fold_rows],
+                    "finished_unix": int(time.time()),
+                },
+                indent=2,
+            )
+        )
         prim = subj_summary[str(float(args.primary_fraction))]
         print(
             f"[{subj}] clean={clean_acc*100:.2f}%  primary {args.primary_fraction*100:g}% "
@@ -212,6 +244,9 @@ def main(argv: list[str] | None = None) -> int:
             "subjects": subjects, "fractions": list(map(float, args.fractions)),
             "primary_fraction": float(args.primary_fraction),
             "calibration_trials": args.calibration_trials,
+            "split_sizes_per_fold": {"train": 38, "inner_val": 10, "test": 12,
+                                     "calibration": int(args.calibration_trials),
+                                     "alpha_selection": 18},
             "n_folds": args.n_folds, "fold_seed": args.fold_seed,
             "alphas": list(map(float, args.alphas)), "lags_s": list(map(float, args.lags)),
             "pre_registration": "prereg-v1 (tag prereg-v1, 2026-12-19)",
@@ -219,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
         "per_subject": per_subject, "folds": all_folds, "summary": dataset_summary,
         "elapsed_seconds": time.time() - t_start, "finished_unix": int(time.time()),
     }
-    out_path = out_dir / (f"a3_{'_'.join(subjects)}.json" if args.subjects else "a3_results.json")
+    out_path = out_dir / f"{prefix}.json"
     out_path.write_text(json.dumps(result, indent=2))
     print(f"[done] wrote {out_path} ({result['elapsed_seconds']:.1f}s)")
     return 0

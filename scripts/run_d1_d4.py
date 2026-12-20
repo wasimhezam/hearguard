@@ -104,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--threads", type=int, default=int(os.environ.get("HEARGUARD_THREADS", "4")))
     ap.add_argument("--out-dir", type=Path, default=None)
+    ap.add_argument("--resume", action="store_true", help="reuse completed per-subject part files")
     args = ap.parse_args(argv)
     torch.set_num_threads(max(1, args.threads))
     processed = args.processed or Path("data/processed") / args.data
@@ -111,6 +112,12 @@ def main(argv: list[str] | None = None) -> int:
     subjects = args.subjects or available_subjects(processed, args.window)
     out_dir = args.out_dir or Path("results/defenses") / args.data / f"m1_win{args.window:g}s"
     out_dir.mkdir(parents=True, exist_ok=True)
+    if args.subjects:
+        prefix = f"d1_d4_{subjects[0]}-{subjects[-1]}" if len(subjects) > 2 else f"d1_d4_{'_'.join(subjects)}"
+    else:
+        prefix = "d1_d4_results"
+    part_dir = out_dir / "parts"
+    part_dir.mkdir(parents=True, exist_ok=True)
     budget = AttackBudget(args.primary_budget, tuple(args.band))
     t_start = time.time()
 
@@ -118,6 +125,13 @@ def main(argv: list[str] | None = None) -> int:
     all_folds: list[dict] = []
     for subj in subjects:
         t_sub = time.time()
+        part_path = part_dir / f"{prefix}_{subj}.json"
+        if args.resume and part_path.exists():
+            part = json.loads(part_path.read_text())
+            per_subject[subj] = part["per_subject"]
+            all_folds.extend(part["folds"])
+            print(f"[{subj}] resumed from {part_path}", flush=True)
+            continue
         ws = load_window_cache(processed, args.window, subj)
         ids, eeg_by, env_by = load_trial_cache(processed, subj)
         folds = subject_folds(subj, len(ids), args.n_folds, args.fold_seed)
@@ -325,6 +339,17 @@ def main(argv: list[str] | None = None) -> int:
             ),
         }
         per_subject[subj] = {"pooled": pooled, "folds": fold_rows}
+        part_path.write_text(
+            json.dumps(
+                {
+                    "subject": subj,
+                    "per_subject": per_subject[subj],
+                    "folds": fold_rows,
+                    "finished_unix": int(time.time()),
+                },
+                indent=2,
+            )
+        )
         print(
             f"[{subj}] M1={clean_m1_acc*100:.2f}% A1_ASR={a1_asr*100:.1f}% | "
             f"D1={d1_clean_acc*100:.1f}% adaptASR={d1_adv_asr*100:.1f}% | "
@@ -377,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
         "elapsed_seconds": time.time() - t_start,
         "finished_unix": int(time.time()),
     }
-    out_path = out_dir / "d1_d4_results.json"
+    out_path = out_dir / f"{prefix}.json"
     out_path.write_text(json.dumps(result, indent=2))
     print(f"[done] wrote {out_path} ({result['elapsed_seconds']:.1f}s)")
     return 0

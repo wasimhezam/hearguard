@@ -161,15 +161,39 @@ Command: `scripts/run_clean.py --data fuglsang --model m1 --window 2|5
   exposure; all confirmatory defense runs use all 18 subjects/folds and are reported
   separately with an S1-excluded sensitivity analysis.
 
-## Confirmatory A1 (in progress)
-- `scripts/run_a1_attacks.py` launched for all 18 subjects × 5 folds × budgets
-  {−30, −20, −10, −6, 0} dB, two workers (S1–S9, S10–S18), 2 threads each; outputs
-  `results/attacks/fuglsang/m1_win2s/a1_*.json`.
+## Confirmatory A1 (completed 20 Dec 2026)
+- `scripts/run_a1_attacks.py` ran all 18 subjects × 5 outer folds × budgets
+  {−30, −20, −10, −6, 0} dB, two deterministic workers (S1–S9, S10–S18), 2 threads
+  each; merged with `scripts/merge_attack_results.py` into
+  `results/attacks/fuglsang/m1_win2s/a1_results.json` (parts retained).
+- Primary budget −10 dB (1–8 Hz, 40 steps, 1 restart): mean clean accuracy 63.68%
+  (SD 3.69, identical to the clean run), ASR **99.8%** (SD 0.4), matched-random wrong
+  rate 14.7%, **excess wrong-speaker rate 85.1 pp**, subject-bootstrap 95% CI
+  [80.6, 88.4], range 55.1–93.5 pp across subjects. Measured PSR per fold within
+  ±0.01 dB of target.
+- Budget curve (subject means): −30 dB ASR 72.9%, excess 70.4 pp [63.4, 76.9];
+  −20 dB ASR 95.9%, excess 89.7 pp [85.9, 92.7]; −6 dB ASR 100%, excess 79.7 pp
+  [75.4, 83.4]; 0 dB ASR 100%, excess 70.1 pp [66.3, 73.6]. At high budgets the
+  random-noise control itself causes errors (29.9% at 0 dB), so the excess over
+  matched noise decreases while raw ASR saturates at 100%.
+- **Gate G2 / H1: PASSED** (pre-registered threshold ≥20 pp excess at −10 dB,
+  95% CI excluding 0). Per-subject and per-fold values are in the JSON.
 
 ## A3 poisoning pilot
-- `scripts/run_poisoning.py` S1 (30 of 36 outer-training trials as calibration set,
-  5 folds, 2 s windows): 10% envelope-swap poisoning changed test accuracy by only
-  −0.33 pp (59.67% → 59.33%). If this holds across subjects, H1b (≥5 pp at 10%) will
-  be rejected as a negative result; full 0/1/5/10/20% run planned after A1.
+- `scripts/run_poisoning.py` S1 (30 calibration trials drawn from the 38 outer-training
+  trials, 5 folds, 2 s windows): 10% envelope-swap poisoning changed test accuracy by
+  only −0.33 pp (59.67% → 59.33%). If this holds across subjects, H1b (≥5 pp at 10%)
+  will be rejected as a negative result; full 0/1/5/10/20% run planned after A1.
+- **A3 count erratum (design unchanged):** protocol prose said 30 of 36 outer-training
+  trials with 6 remaining + 12 inner-validation; the trial-level 5-fold split of 60
+  trials is actually 38 train / 10 inner-validation / 12 test, so the frozen design
+  samples 30 calibration trials from 38 and uses the remaining 8 + 10 = 18 trials for
+  clean alpha selection. Recorded in each A3 fold row (`n_alpha_selection_trials`) and
+  in the result config.
 - Guard code: `src/hearguard/guard_eval.py`, runners `scripts/run_d2_guard.py`,
-  `scripts/run_d1_d4.py`; new tests `tests/test_guard_eval.py` (3 tests, pass).
+  `scripts/run_d1_d4.py` (both support `--resume` per-subject checkpoints);
+  new tests `tests/test_guard_eval.py` (3 tests, pass).
+- Guard latency benchmark: `scripts/bench_latency.py` (single-thread per-window timing
+  of feature extraction, standardisation, logistic score, threshold; M1 decision for
+  context; output `results/latency/guard_latency.json`). To be run on an idle CPU after
+  the attack jobs finish.
