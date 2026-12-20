@@ -1,0 +1,66 @@
+{
+  "holm_family": [
+    "H1_excess_wrong_rate_neg10db",
+    "H1b_accuracy_drop_10pct"
+  ],
+  "tests": {
+    "H1_excess_wrong_rate_neg10db": {
+      "n": 18,
+      "mean": 0.8506135547539175,
+      "sd": 0.08802624760770049,
+      "ci95": [
+        0.805951740297645,
+        0.8837356980295922
+      ],
+      "p_raw": 9.999000099990002e-05,
+      "unit": "fraction of clean-correct windows",
+      "attack_wrong_rate_mean": 0.9980384283170035,
+      "random_wrong_rate_mean": 0.1474248735630859,
+      "cliffs_delta_attack_vs_random": 1.0,
+      "pass_20pp": true,
+      "hypothesis": "H1: excess wrong-speaker rate >= 20 pp at -10 dB, 95% CI excludes 0, Holm p<0.05",
+      "p_holm": 0.00019998000199980003,
+      "p_holm_pass_0.05": true
+    },
+    "H1b_accuracy_drop_10pct": {
+      "n": 18,
+      "mean": 0.7074074074074073,
+      "sd": 0.5062427994234049,
+      "ci95": [
+        0.4777777777777776,
+        0.933333333333333
+      ],
+      "p_raw": 9.999000099990002e-05,
+      "unit": "percentage points",
+      "clean_accuracy_mean": 0.6335925925925926,
+      "poisoned_accuracy_mean": 0.6265185185185185,
+      "cliffs_delta_clean_vs_poisoned": 0.15432098765432098,
+      "pass_5pp": false,
+      "hypothesis": "H1b: accuracy drop >= 5 pp at 10% calibration label corruption, Holm p<0.05",
+      "p_holm": 0.00019998000199980003,
+      "p_holm_pass_0.05": true
+    },
+    "H2_relative_asr_reduction_D4": {
+      "status": "pending D1/D4 run"
+    },
+    "D2_only_relative_asr_reduction": {
+      "n": 18,
+      "mean": 0.9835260034828814,
+      "sd": 0.03341663603112314,
+      "ci95": [
+        0.9666381254261974,
+        0.9965058664249457
+      ],
+      "p_raw": 9.999000099990002e-05,
+      "unit": "fractional reduction",
+      "hypothesis": "secondary (guard alone, not in Holm family)",
+      "note": "not part of the pre-registered primary family; reported as secondary"
+    }
+  },
+  "inputs": {
+    "a1": "results/attacks/fuglsang/m1_win2s/a1_results.json",
+    "a3": "results/attacks/fuglsang/m1_win2s/a3_results.json",
+    "d2": "results/defenses/fuglsang/m1_win2s/d2_guard_results.json",
+    "d1_d4": null
+  }
+}

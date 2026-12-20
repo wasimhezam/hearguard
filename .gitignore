@@ -21,6 +21,7 @@ results/figures/*
 !results/figures/.gitkeep
 results/tables/*
 !results/tables/.gitkeep
+!results/tables/primary_tests.json
 
 # Large artifacts and local logs
 *.zip
@@ -37,3 +38,4 @@ results/tables/*
 
 # Intermediate per-subject checkpoints (merged into the results JSONs)
 results/**/parts/
+results/demo/*.wav
