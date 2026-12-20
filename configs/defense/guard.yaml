@@ -38,8 +38,8 @@ adversarial_training:
   step_scale: 2.5
   restarts: 1
   attack_granularity: per_training_trial  # full 50 s trials, perturbed raw EEG
-  mix_clean_trials: 36
-  mix_adversarial_trials: 36  # 50/50 by samples
+  mix_clean_trials: 38  # actual outer-training split size per fold (protocol prose said 36; count erratum)
+  mix_adversarial_trials: 38  # 50/50 by samples
   alpha_selection: inner_validation_clean_trials  # same ridge alpha grid as M1
   evaluation_attack: adaptive_whitebox_pgd_against_final_decoder
 latency:

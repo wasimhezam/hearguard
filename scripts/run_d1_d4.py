@@ -177,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
             rnd_pred = binary_decisions(trf_scores(dec_m1, x_rnd, env_te))
             rnd_wrong = wrong_speaker_rate(y_te[eligible], rnd_pred[eligible])
 
-            # D1 adversarial training: 36 clean + 36 PGD copies (50/50 by samples).
+            # D1 adversarial training: 38 clean + 38 PGD copies (50/50 by samples).
             t0 = time.perf_counter()
             xa_tr, info_tr = _attack_trials(
                 dec_m1, eeg_by, env_by, tr, fs, budget, args.steps, args.step_scale,
@@ -393,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
             "guard_cache": str(args.guard_cache),
             "guard_source_psrs_db": list(NON_PRIMARY_PSRS_DB),
             "max_clean_abstention_calibration": float(args.max_clean_abstention),
-            "d1_mix": "36 clean + 36 PGD trials (50/50 samples)",
+            "d1_mix": "38 clean + 38 PGD trials (50/50 samples; 38 outer-training trials per fold)",
             "pre_registration": "prereg-v1 (tag prereg-v1, 2026-12-19)",
         },
         "summary": summary,

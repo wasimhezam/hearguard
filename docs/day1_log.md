@@ -148,8 +148,8 @@ Command: `scripts/run_clean.py --data fuglsang --model m1 --window 2|5
   Median guard latency to be measured separately on an idle CPU.
 
 ## D1 adversarial training development (S1 fold 0; negative)
-- Protocol D1: 36 clean + 36 PGD-perturbed training trials (50/50 samples, −10 dB,
-  40 steps), ridge alpha selected on clean inner validation. S1 fold 0 result:
+- Protocol D1: 38 clean + 38 PGD-perturbed training trials (50/50 samples, −10 dB,
+  40 steps; protocol prose said 36+36 — actual outer-training split is 38 trials), ridge alpha selected on clean inner validation. S1 fold 0 result:
   clean accuracy 58.67% → 53.0% (drop 5.7 pp); adaptive white-box PGD against D1
   still flipped essentially all clean-correct windows (0% attacked accuracy).
 - Exploratory variants (same dev fold, not confirmatory): adversarial weight 20–50%,
@@ -197,3 +197,22 @@ Command: `scripts/run_clean.py --data fuglsang --model m1 --window 2|5
   of feature extraction, standardisation, logistic score, threshold; M1 decision for
   context; output `results/latency/guard_latency.json`). To be run on an idle CPU after
   the attack jobs finish.
+
+## Confirmatory A3 (completed 20 Dec 2026)
+- `scripts/run_poisoning.py` all 18 subjects × 5 folds, two workers (S1–S9, S10–S18),
+  merged into `results/attacks/fuglsang/m1_win2s/a3_results.json`.
+- Design as frozen: 30 calibration trials drawn deterministically from the 38
+  outer-training trials; the remaining 8 training + 10 inner-validation trials (18)
+  are used only for clean alpha selection; outer test fold untouched. Because 30
+  trials are discrete, the achievable swap counts are 0, 1, 2, 3 and 6 trials:
+  `n_poisoned` at p = 0, 1, 5, 10, 20% is **0, 0, 2, 3, 6** (1% rounds to 0 trials;
+  smallest non-zero swap is 1/30 = 3.3%).
+- Clean calibration pipeline accuracy **63.36%**. Mean subject accuracy drop vs clean:
+  5% **0.67 pp** (95% CI [0.43, 0.88]), 10% **0.71 pp** ([0.48, 0.93]),
+  20% **1.60 pp** ([1.23, 1.96]). At the primary 10% level the largest subject drop was
+  1.47 pp and **0/18 subjects reached 5 pp**.
+- **H1b: REJECTED (negative result).** Calibration envelope-swap poisoning does not
+  reach the pre-registered ≥5 pp drop at ≤10% corruption. The dose–response is
+  monotone but small; the linear ridge TRF with clean alpha selection is resilient to
+  this attack in the frozen design. D3 (poisoning-robust calibration) is therefore not
+  motivated by these data and is reported as untested/not needed.

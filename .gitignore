@@ -34,3 +34,6 @@ results/tables/*
 *.mp4
 *.log
 .DS_Store
+
+# Intermediate per-subject checkpoints (merged into the results JSONs)
+results/**/parts/
