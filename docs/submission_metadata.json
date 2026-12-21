@@ -1,0 +1,29 @@
+{
+  "identity": {
+    "confirmed_utc": "2026-12-21",
+    "author": "Wasim Hezam",
+    "affiliation": "Taiz University, Yemen",
+    "contact": "wasimhezam@gmail.com",
+    "confirmation_note": "Confirmed as-is for the award PDF, video, GitHub repository and Zenodo record."
+  },
+  "github": {
+    "account": "wasimhezam",
+    "account_url": "https://github.com/wasimhezam",
+    "ssh_auth_verified": true,
+    "planned_repo_url": "https://github.com/wasimhezam/hearguard",
+    "visibility_until_freeze": "private",
+    "repo_created": false
+  },
+  "zenodo": {
+    "policy": "Keep generic 'released on freeze · Zenodo DOI' wording in PDF/video until the 9 Jan 2027 freeze upload; insert the real DOI at the freeze rebuild.",
+    "record_exists": false,
+    "token_configured": false
+  },
+  "award": {
+    "category": "BCI Technology Innovation Award",
+    "results_freeze": "2027-01-09",
+    "submission_target": "2027-01-14",
+    "deadline": "2027-01-15",
+    "email": "submit@bci-award.com"
+  }
+}

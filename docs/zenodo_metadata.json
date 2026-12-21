@@ -1,0 +1,35 @@
+{
+  "metadata": {
+    "title": "HearGuard: Adversarial robustness audit and runtime guard for auditory-attention neurosteering",
+    "upload_type": "software",
+    "resource_type": "software",
+    "publication_date": "2027-01-09",
+    "version": "1.0.0",
+    "language": "eng",
+    "license": "MIT",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Hezam, Wasim",
+        "affiliation": "Taiz University, Yemen"
+      }
+    ],
+    "keywords": [
+      "auditory attention decoding",
+      "brain-computer interface",
+      "EEG",
+      "adversarial robustness",
+      "runtime guard",
+      "neurosteered hearing aids",
+      "preregistration",
+      "open science"
+    ],
+    "related_identifiers": [],
+    "description": "HearGuard v1.0.0 is a pre-registered (prereg-v1) in-silico threat model, open benchmark and lightweight runtime defense for auditory-attention decoding (AAD) in neurosteered hearing aids. It uses public, de-identified EEG from Fuglsang et al. (18 listeners, 64-channel scalp EEG, CC-BY-NC-4.0) as the primary dataset and the Imperial College ear-EEG dataset (19 folders, 2 channels, CC-BY-4.0) as a boundary check only. The archive contains code, configurations, frozen confirmatory results (including negative results), documentation, the benchmark card, and the International BCI Award 2027 project description and video transcript. Raw or processed EEG/audio data and rendered audio excerpts are not redistributed; download scripts and checksums are documented in docs/data_statement.md. Primary results: clean linear TRF M1 accuracy 63.68%; A1 band-limited PGD at -10 dB flips 99.8% of clean-correct decisions vs 14.7% for matched random noise (excess 85.1 pp; H1 passed); 10% calibration poisoning changes accuracy by 0.71 pp (H1b rejected); D1 adversarial training is negative (adaptive ASR 99.2%); D2 runtime guard reduces ASR to 1.64% (98.4% relative reduction) with -0.03 pp clean selective loss and 4.74 ms median added latency; the pre-registered primary defense D4 reaches 2.88% ASR (97.1% relative reduction) but is rejected on the pre-registered clean-drop gate (5.88 pp drop; H2 rejected). Code and documentation in this archive are released under the MIT License; the source datasets retain their original licenses and are not redistributed. This is an in-silico study on public data with no live hardware, no human testing and no clinical claim."
+  },
+  "notes": [
+    "Draft metadata prepared 21 Dec 2026; finalize publication_date, file list, version and DOI on the 9 Jan 2027 results freeze.",
+    "Do not add the GitHub URL or a DOI to the record until the repository is public and Zenodo has minted the DOI (9 Jan 2027 freeze).",
+    "Upload the archive generated from the results-v1 tag; raw data, .venv and rendered WAV/MP4 files are intentionally excluded."
+  ]
+}

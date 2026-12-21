@@ -39,3 +39,4 @@ results/tables/*
 # Intermediate per-subject checkpoints (merged into the results JSONs)
 results/**/parts/
 results/demo/*.wav
+submission/*.tar.gz
