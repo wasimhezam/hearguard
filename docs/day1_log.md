@@ -245,3 +245,57 @@ Command: `scripts/run_clean.py --data fuglsang --model m1 --window 2|5
   0.005, logistic score 0.855, threshold 0.008; **guard total added median 4.744 ms**
   (p95 5.432, max 6.292). M1 per-window decision 0.769 ms; decision+guard 5.510 ms
   median. Pre-registered ≤50 ms target: PASS.
+
+## Imperial ear-EEG clean boundary check (completed 20 Dec 2026)
+- `PYTHONPATH=src nice -n 10 .venv/bin/python -u scripts/run_clean.py --data imperial
+  --model m1 --window 2 --threads 1` (19 subject folders, 303 trials, 26,738 windows at
+  2 s; 2 ear channels, 256 Hz resampled to 64 Hz in cache). Output
+  `results/clean/imperial/m1_win2s/results.json`.
+- Subject-mean conservative = selective accuracy **52.39%** (SD 2.12, 95% subject-bootstrap
+  CI [51.45, 53.29], n=19; coverage 100% in all folds). Range 47.55–55.78%; one-sided
+  sign-flip test vs 50%: p≈0.0001, but the effect is only +2.39 pp.
+- Sensitivity: excluding `sub-000` 52.44% (n=18); excluding `sub-002` 52.49% (n=18);
+  excluding both 52.55% (n=17).
+- Interpretation: with the frozen default scalp-oriented M1 envelope pipeline (no
+  ear-EEG-specific spatial filtering, referencing or channel adaptation), Imperial is
+  near chance and far below the Fuglsang scalp-EEG clean accuracy (63.68%). It is
+  reported strictly as a pre-registered **boundary check**: no ear-EEG performance,
+  attack or defense claims are made, and primary claims remain Fuglsang-only.
+
+## Confirmatory D1/D4 (completed 21 Dec 2026)
+- `scripts/run_d1_d4.py` all 18 subjects x 5 outer folds (90 folds), two workers
+  (S1-S9, S10-S18), per-subject parts merged with `scripts/merge_defense_results.py`
+  into `results/defenses/fuglsang/m1_win2s/d1_d4_results.json` (18 subjects, 90 folds).
+- **D1 adversarial training (negative):** clean selective accuracy 57.64% vs M1
+  63.68% (drop **6.04 pp**, 95% CI [5.11, 6.99], 12/18 subjects >5 pp); static
+  transfer ASR **4.45%**; adaptive white-box PGD ASR **99.22%** (relative reduction
+  vs A1 0.59%, 95% CI [0.02, 1.37]). Adversarial training does not confer adaptive
+  robustness in this design.
+- **D4 combined D1+D2 (pre-registered primary defense):** attacked ASR **2.88%**
+  (95% CI [0.82, 5.39]; A1 99.80%), relative reduction **97.10%** (95% CI
+  [94.57, 99.18]); clean selective accuracy 57.80%, drop **5.88 pp** (95% CI
+  [4.70, 7.09]); clean abstention **14.21%** (95% CI [13.13, 15.37]; 6/18 subjects
+  >15%); conservative clean accuracy 49.61%, coverage 85.79%; attacked abstention
+  97.27%.
+- **H2 verdict (pre-registered rule): REJECTED.** The clean selective-accuracy drop
+  gate (<=2 pp) fails and the mean drop (5.88 pp) exceeds the >5 pp rejection
+  threshold; the mean clean-abstention (14.21% <=15%) and guard-latency (4.74 ms
+  <=50 ms) gates pass. Full Holm family (H1, H1b, H2): each p_holm = 0.0003; H1
+  passed, H1b rejected, H2 rejected. D2 alone meets all four H2 metric gates on
+  subject means (relative reduction 98.4%, clean drop -0.03 pp, abstention 14.33%,
+  latency 4.74 ms), with heterogeneous abstention disclosed (6/18 >15%).
+- S1-excluded sensitivity: D1 clean drop 6.20 pp, adaptive ASR 99.17%; D4 relative
+  reduction 97.51%, drop 6.10 pp, abstention 14.28%. S1+S2-excluded: D1 drop
+  6.36 pp, adaptive ASR 99.14%; D4 relative reduction 97.35%, drop 6.30 pp,
+  abstention 14.16%. Imperial clean boundary unchanged at 52.39% (19 folders).
+
+## Replay demo correction (21 Dec 2026)
+- Re-ran `scripts/replay_demo.py --subject S3 --fold 0 --threads 2` after fixing
+  `start_s` units (sample index -> seconds; 2 s windows) and adding a state/prediction
+  consistency assertion. The rerun reproduces the frozen confirmatory fold metrics
+  exactly (clean 66.33%, clean abstention 16.33%, attacked ASR 100% -> guarded 0%)
+  and per-window fields now agree with the fold: 19/25 clean-correct windows, all 19
+  flipped by A1, all 19 flips blocked by the guard, 5/25 clean windows flagged.
+  Simulated gain (+6 dB selected / -12 dB other): target amplified 76% clean, 0%
+  attacked, 100% guarded overall (excerpt 14-26 s: 100/0/100). WAVs regenerated
+  locally (gitignored). PDF/video rebuilt from the corrected JSON.

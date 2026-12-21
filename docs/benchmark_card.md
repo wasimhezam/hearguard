@@ -1,7 +1,8 @@
-# HearGuard benchmark card (v0.3, 20 Dec 2026)
+# HearGuard benchmark card (v1.0, 21 Dec 2026)
 
-**Status:** live development card; primary numbers are from the pre-registered
-(`prereg-v1`) confirmatory runs and are provisional until the 9 Jan 2027 results freeze.
+**Status:** confirmatory benchmark card; primary numbers are from the pre-registered
+(`prereg-v1`) confirmatory runs (D1/D4 completed 21 Dec 2026) and remain provisional
+until the 9 Jan 2027 results freeze.
 **Scope:** in-silico stress test of EEG-based auditory attention decoding (AAD) on public,
 de-identified data. No live hardware, no human testing, no clinical claim.
 
@@ -10,7 +11,7 @@ de-identified data. No live hardware, no human testing, no clinical claim.
 | Dataset | Role | Subjects / trials | Signals | License | Source |
 |---|---|---|---|---|---|
 | Fuglsang et al. EEG & audio for AAD | **primary** | 18 / 60 trials each (~50 s) | 64-ch scalp EEG, 64 Hz preprocessed, 0.1 Hz HP + EOG-corrected; re-bandpassed 0.5–8 Hz locally | CC-BY-NC-4.0 | Zenodo `10.5281/zenodo.1199011` (concept `1199010`) |
-| Imperial College ear-EEG AAD | ear-EEG boundary (secondary; not yet run) | 19 subject folders (`sub-000`…`sub-018`), 303 non-empty trials | 2 ear channels, 256 Hz | CC-BY-4.0 | Zenodo `10.5281/zenodo.10260082` |
+| Imperial College ear-EEG AAD | ear-EEG boundary check only (never enters primary claims) | 19 subject folders (`sub-000`…`sub-018`), 303 non-empty trials (26,738 windows at 2 s) | 2 ear channels, 256 Hz | CC-BY-4.0 | Zenodo `10.5281/zenodo.10260082` |
 | AASD spontaneous attention switching | optional stretch (not used) | — | — | CC-BY-4.0 | Zenodo `10.5281/zenodo.24460140` |
 
 Fuglsang archive `DATA_preproc.zip` (1,838,947,136 bytes) MD5
@@ -59,10 +60,10 @@ splits and is excluded from confirmatory estimates.
 
 | ID | Defense | Frozen configuration | Status |
 |---|---|---|---|
-| D1 | Adversarial training (M1) | 38 clean + 38 PGD-perturbed outer-training trials (copies generated with the clean-model decoder on the same training split; −10 dB, 1–8 Hz, 40 steps), α selected on clean inner validation; adaptive white-box evaluation | Full run in progress |
+| D1 | Adversarial training (M1) | 38 clean + 38 PGD-perturbed outer-training trials (copies generated with the clean-model decoder on the same training split; −10 dB, 1–8 Hz, 40 steps), α selected on clean inner validation; adaptive white-box evaluation | Full 18-subject confirmatory run done (negative) |
 | D2 | Runtime guard | 12 cheap per-window features; per-subject z-score; L2 logistic detector trained LOSO on 17 source subjects' clean + matched noise at **non-primary** budgets {−30, −20, −6, 0} dB (primary −10 dB held out); threshold at the 14% quantile on the target fold's clean inner-validation windows only; flagged → abstain (hold last gain) | Full 18-subject confirmatory run done |
 | D3 | Poisoning-robust calibration | Protocol secondary | Not run (A3 negative) |
-| D4 | Combined D1 + D2 | Primary protocol defense for H2; guard calibrated on D1's clean inner-validation windows | Full run in progress |
+| D4 | Combined D1 + D2 | Primary protocol defense for H2; guard calibrated on D1's clean inner-validation windows | Full 18-subject run done; H2 rejected (clean drop 5.9 pp) |
 
 The guard's model-disagreement feature is fixed to 0 in the M1-only deployment
 (documented in protocol §7). The guard recipe was refined during S1 fold-0 development
@@ -87,6 +88,9 @@ anomalies) before the held-out defense run; this development exposure is disclos
 ## Confirmatory results snapshot (18 subjects, 5 folds, M1, 2 s)
 
 - **Clean outer-test accuracy:** 63.68% (SD 3.69; 95% CI [62.06, 65.33]), coverage 100%.
+- **Imperial ear-EEG clean boundary (frozen default M1 pipeline):** 52.39% (SD 2.12; 95%
+  CI [51.45, 53.29], n=19; excluding `sub-000` 52.44%, excluding `sub-000`+`sub-002`
+  52.55%). Near chance; boundary check only, no ear-EEG claims.
 - **A1, primary −10 dB:** ASR 99.8% (SD 0.4), matched-random wrong rate 14.7%,
   **excess wrong-speaker rate 85.1 pp** (95% CI [80.6, 88.4]). Budget curve (excess):
   −30 dB 70.4 pp, −20 dB 89.7 pp, −10 dB 85.1 pp, −6 dB 79.7 pp, 0 dB 70.1 pp.
@@ -98,8 +102,18 @@ anomalies) before the held-out defense run; this development exposure is disclos
   subjects >15%; calibration abstention 13.6% in every fold; matched-random wrong rate
   14.75% → 0%.
 - **Guard latency:** **4.74 ms** median added (p95 5.43 ms); M1 decision 0.77 ms.
-- **D1/D4:** pending completion; development (S1 fold 0) showed D1 loses ~5.7 pp clean
-  accuracy with no adaptive robustness.
+- **D1 adversarial training (negative):** clean selective accuracy 57.64% vs 63.68%
+  (drop **6.04 pp**, 95% CI [5.11, 6.99]); static-transfer ASR 4.45%, but adaptive
+  white-box PGD ASR **99.22%** (relative reduction vs A1 0.59%, 95% CI [0.02, 1.37]);
+  12/18 subjects drop >5 pp.
+- **D4 combined D1+D2 (H2 pre-registered, rejected):** attacked ASR **2.88%** (95% CI
+  [0.82, 5.39]; A1 99.80%), relative reduction **97.10%** ([94.57, 99.18]); clean
+  selective accuracy 57.80%, drop **5.88 pp** ([4.70, 7.09]); clean abstention **14.21%**
+  ([13.13, 15.37]; 6/18 subjects >15%); conservative clean accuracy 49.61%, coverage
+  85.79%; attacked abstention 97.27%. **H2 rejected:** the ≤2 pp clean-drop gate fails
+  and the mean drop exceeds the >5 pp rejection threshold (mean abstention ≤15% and
+  latency ≤50 ms pass; 11/18 subjects drop >5 pp). S1-excluded: rel. reduction 97.51%,
+  drop 6.10 pp, abstention 14.28%.
 
 ## Leakage and integrity controls
 
@@ -121,5 +135,6 @@ processed datasets are not redistributed; download scripts and checksums are in 
 and `docs/data_statement.md`. Results paths:
 `results/clean/fuglsang/m1_win2s/results.json`,
 `results/attacks/fuglsang/m1_win2s/a1_results.json`, `.../a3_results.json`,
-`results/defenses/fuglsang/m1_win2s/d2_guard_results.json`, and (pending)
-`results/defenses/fuglsang/m1_win2s/d1_d4_results.json`.
+`results/defenses/fuglsang/m1_win2s/d2_guard_results.json`,
+`results/defenses/fuglsang/m1_win2s/d1_d4_results.json`, and the Imperial boundary
+`results/clean/imperial/m1_win2s/results.json`.

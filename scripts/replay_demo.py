@@ -272,6 +272,7 @@ def main(argv: list[str] | None = None) -> int:
     st_clean, abst_clean = to_audio_state(cp)
     st_att, _ = to_audio_state(ap)
     st_guard, abst_guard = to_audio_state(ap, fa)
+    assert np.array_equal(st_clean == 0, cp == y), "clean state/prediction mismatch"
 
     # ---- audio ----
     env_a, env_b = env_by[demo_tid][0], env_by[demo_tid][1]
@@ -318,9 +319,9 @@ def main(argv: list[str] | None = None) -> int:
     _, ex_i, ct, at, gt = best_ex
     s0 = int(starts[ex_i] * sr_a / int(FS))
     s1 = min(n_samp, s0 + int(6 * WIN_S * sr_a))
-    for name, y in (("clean_excerpt.wav", mix_clean), ("attacked_excerpt.wav", mix_att),
-                    ("guarded_excerpt.wav", mix_guard)):
-        write_wav(OUT_DIR / name, y[s0:s1])
+    for name, wav in (("clean_excerpt.wav", mix_clean), ("attacked_excerpt.wav", mix_att),
+                      ("guarded_excerpt.wav", mix_guard)):
+        write_wav(OUT_DIR / name, wav[s0:s1])
     print(f"[replay] excerpt windows {ex_i}..{ex_i+5} ({s0/sr_a:.1f}-{s1/sr_a:.1f}s): "
           f"target-amplified clean={ct*100:.0f}% attacked={at*100:.0f}% guarded={gt*100:.0f}%")
 
@@ -399,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
             "n_windows": int(n_win),
             "windows": [
                 {
-                    "start_s": float(starts[i]),
+                    "start_s": float(starts[i] / FS),
                     "attended_candidate": int(y[i]),
                     "clean_pred": int(cp[i]),
                     "attacked_pred": int(ap[i]),

@@ -1,7 +1,8 @@
 {
   "holm_family": [
     "H1_excess_wrong_rate_neg10db",
-    "H1b_accuracy_drop_10pct"
+    "H1b_accuracy_drop_10pct",
+    "H2_relative_asr_reduction_D4"
   ],
   "tests": {
     "H1_excess_wrong_rate_neg10db": {
@@ -19,7 +20,7 @@
       "cliffs_delta_attack_vs_random": 1.0,
       "pass_20pp": true,
       "hypothesis": "H1: excess wrong-speaker rate >= 20 pp at -10 dB, 95% CI excludes 0, Holm p<0.05",
-      "p_holm": 0.00019998000199980003,
+      "p_holm": 0.00029997000299970003,
       "p_holm_pass_0.05": true
     },
     "H1b_accuracy_drop_10pct": {
@@ -37,11 +38,25 @@
       "cliffs_delta_clean_vs_poisoned": 0.15432098765432098,
       "pass_5pp": false,
       "hypothesis": "H1b: accuracy drop >= 5 pp at 10% calibration label corruption, Holm p<0.05",
-      "p_holm": 0.00019998000199980003,
+      "p_holm": 0.00029997000299970003,
       "p_holm_pass_0.05": true
     },
     "H2_relative_asr_reduction_D4": {
-      "status": "pending D1/D4 run"
+      "n": 18,
+      "mean": 0.9710284472931002,
+      "sd": 0.052106519852787817,
+      "ci95": [
+        0.9457099133360283,
+        0.9917455685049281
+      ],
+      "p_raw": 9.999000099990002e-05,
+      "unit": "fractional reduction",
+      "d4_attacked_asr_mean": 0.02877196662415758,
+      "undefended_attacked_asr_mean": 0.9980378543846624,
+      "pass_50pct": true,
+      "hypothesis": "H2 (primary defense D4): relative ASR reduction >= 50%, Holm p<0.05",
+      "p_holm": 0.00029997000299970003,
+      "p_holm_pass_0.05": true
     },
     "D2_only_relative_asr_reduction": {
       "n": 18,
@@ -61,6 +76,6 @@
     "a1": "results/attacks/fuglsang/m1_win2s/a1_results.json",
     "a3": "results/attacks/fuglsang/m1_win2s/a3_results.json",
     "d2": "results/defenses/fuglsang/m1_win2s/d2_guard_results.json",
-    "d1_d4": null
+    "d1_d4": "results/defenses/fuglsang/m1_win2s/d1_d4_results.json"
   }
 }

@@ -76,7 +76,7 @@ def main() -> None:
     by0, by1 = 7.0, 16.0
     box(ax, 0.5, by0, 19.0, by1, "A1  band-limited PGD\n1–8 Hz, −30…0 dB", RED_F, RED, fs=6.4)
     box(ax, 20.5, by0, 39.0, by1, "A3  calibration\nlabel poisoning", RED_F, RED, fs=6.4)
-    box(ax, 40.5, by0, 59.0, by1, "A4  envelope mimicry\n(exploratory)", RED_F, RED, fs=6.4)
+    box(ax, 40.5, by0, 59.0, by1, "A4  mimicry\n(exploratory, not run)", RED_F, RED, fs=6.0)
     box(ax, 60.5, by0, 79.0, by1, "D1  adversarial\ntraining", GREEN_F, GREEN, fs=6.4)
     box(ax, 80.5, by0, 99.0, by1, "D2  runtime guard\n4.7 ms / window", GREEN_F, GREEN, fs=6.4)
 

@@ -1,6 +1,7 @@
 # Replay demo (held-out trial, clean → attacked → guarded)
 
-**Status:** generated 20 Dec 2026 from the frozen prereg-v1 recipe; assets are in
+**Status:** generated 20 Dec 2026 and re-run 21 Dec 2026 from the frozen prereg-v1
+recipe (fixed `start_s` to seconds and per-window field alignment); assets are in
 `results/demo/` and regenerate with one command. **In-silico replay on public,
 de-identified data; no live headset, hearing aid or human participant is involved.**
 

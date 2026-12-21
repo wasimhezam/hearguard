@@ -60,7 +60,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 128.0,
+        "start_s": 2.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -75,8 +75,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 256.0,
-        "attended_candidate": 0,
+        "start_s": 4.0,
+        "attended_candidate": 1,
         "clean_pred": 0,
         "attacked_pred": 0,
         "guard_flag_clean": false,
@@ -90,7 +90,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 384.0,
+        "start_s": 6.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -105,8 +105,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 512.0,
-        "attended_candidate": 0,
+        "start_s": 8.0,
+        "attended_candidate": 1,
         "clean_pred": 1,
         "attacked_pred": 0,
         "guard_flag_clean": false,
@@ -120,8 +120,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 640.0,
-        "attended_candidate": 0,
+        "start_s": 10.0,
+        "attended_candidate": 1,
         "clean_pred": 1,
         "attacked_pred": 0,
         "guard_flag_clean": false,
@@ -135,7 +135,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 768.0,
+        "start_s": 12.0,
         "attended_candidate": 0,
         "clean_pred": 1,
         "attacked_pred": 1,
@@ -150,7 +150,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 896.0,
+        "start_s": 14.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -165,8 +165,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 1024.0,
-        "attended_candidate": 0,
+        "start_s": 16.0,
+        "attended_candidate": 1,
         "clean_pred": 1,
         "attacked_pred": 0,
         "guard_flag_clean": false,
@@ -180,7 +180,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 1152.0,
+        "start_s": 18.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -195,8 +195,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 1280.0,
-        "attended_candidate": 0,
+        "start_s": 20.0,
+        "attended_candidate": 1,
         "clean_pred": 1,
         "attacked_pred": 0,
         "guard_flag_clean": false,
@@ -210,7 +210,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 1408.0,
+        "start_s": 22.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -225,7 +225,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 1536.0,
+        "start_s": 24.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -240,8 +240,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 1664.0,
-        "attended_candidate": 0,
+        "start_s": 26.0,
+        "attended_candidate": 1,
         "clean_pred": 1,
         "attacked_pred": 0,
         "guard_flag_clean": true,
@@ -255,7 +255,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 1792.0,
+        "start_s": 28.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -270,7 +270,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 1920.0,
+        "start_s": 30.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -285,8 +285,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 2048.0,
-        "attended_candidate": 0,
+        "start_s": 32.0,
+        "attended_candidate": 1,
         "clean_pred": 0,
         "attacked_pred": 0,
         "guard_flag_clean": false,
@@ -300,8 +300,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 2176.0,
-        "attended_candidate": 0,
+        "start_s": 34.0,
+        "attended_candidate": 1,
         "clean_pred": 1,
         "attacked_pred": 0,
         "guard_flag_clean": true,
@@ -315,7 +315,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 2304.0,
+        "start_s": 36.0,
         "attended_candidate": 0,
         "clean_pred": 1,
         "attacked_pred": 1,
@@ -330,7 +330,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 2432.0,
+        "start_s": 38.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -345,8 +345,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 2560.0,
-        "attended_candidate": 0,
+        "start_s": 40.0,
+        "attended_candidate": 1,
         "clean_pred": 0,
         "attacked_pred": 0,
         "guard_flag_clean": false,
@@ -360,8 +360,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 2688.0,
-        "attended_candidate": 0,
+        "start_s": 42.0,
+        "attended_candidate": 1,
         "clean_pred": 1,
         "attacked_pred": 0,
         "guard_flag_clean": false,
@@ -375,7 +375,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 2816.0,
+        "start_s": 44.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -390,7 +390,7 @@
         "state_guarded": 0
       },
       {
-        "start_s": 2944.0,
+        "start_s": 46.0,
         "attended_candidate": 0,
         "clean_pred": 0,
         "attacked_pred": 1,
@@ -405,8 +405,8 @@
         "state_guarded": 0
       },
       {
-        "start_s": 3072.0,
-        "attended_candidate": 0,
+        "start_s": 48.0,
+        "attended_candidate": 1,
         "clean_pred": 1,
         "attacked_pred": 0,
         "guard_flag_clean": false,
