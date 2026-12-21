@@ -12,7 +12,12 @@
     "ssh_auth_verified": true,
     "planned_repo_url": "https://github.com/wasimhezam/hearguard",
     "visibility_until_freeze": "private",
-    "repo_created": false
+    "repo_created": true,
+    "remote_verified": true,
+    "default_branch": "master",
+    "pushed_utc": "2026-12-21T10:39:12Z",
+    "pushed_commit": "e2c748f6adaaaab761c6a481c3eeb81c93c5ab97",
+    "make_public_on": "2027-01-09"
   },
   "zenodo": {
     "policy": "Keep generic 'released on freeze · Zenodo DOI' wording in PDF/video until the 9 Jan 2027 freeze upload; insert the real DOI at the freeze rebuild.",
