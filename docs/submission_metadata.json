@@ -16,8 +16,12 @@
     "remote_verified": true,
     "default_branch": "master",
     "pushed_utc": "2026-12-21T10:39:12Z",
-    "pushed_commit": "e2c748f6adaaaab761c6a481c3eeb81c93c5ab97",
-    "make_public_on": "2027-01-09"
+    "make_public_on": "2027-01-09",
+    "initial_pushed_commit": "e2c748f6adaaaab761c6a481c3eeb81c93c5ab97",
+    "pushed_commits": [
+      "e2c748f6adaaaab761c6a481c3eeb81c93c5ab97",
+      "ef547c9b41ed091511067c9e47f5d0b2de1ddf8c"
+    ]
   },
   "zenodo": {
     "policy": "Keep generic 'released on freeze · Zenodo DOI' wording in PDF/video until the 9 Jan 2027 freeze upload; insert the real DOI at the freeze rebuild.",
@@ -30,5 +34,17 @@
     "submission_target": "2027-01-14",
     "deadline": "2027-01-15",
     "email": "submit@bci-award.com"
-  }
+  },
+  "citation_check": {
+    "preliminary_utc": "2026-12-21T10:42:50Z",
+    "total": 12,
+    "verified": 12,
+    "mismatched": 0,
+    "not_found": 0,
+    "retracted": 0,
+    "response_status": "complete",
+    "report": "/home/wasim/review/aad-audit/citation-report-freeze-prelim.json",
+    "final_recheck_due": "2027-01-09"
+  },
+  "freeze_runbook": "docs/freeze_runbook.md"
 }
