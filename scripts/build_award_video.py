@@ -179,11 +179,11 @@ def slide_turn(path: Path) -> None:
     arrow(ax, 0.81, 0.50, 0.815, 0.455, color=RED, lw=3.6)
 
     ax.text(0.07, 0.36, textwrap.fill(
-        "If the decoder is fooled, the device does not just mislabel a trial: "
-        "it turns the gain away from the voice the listener is trying to follow.", 62),
-        fontsize=19.5, color=MUTED, va="center", linespacing=1.3)
-    caption(ax, "But a hearing aid is a closed loop. If the attention decoder is fooled, the "
-                "device doesn't just mislabel a trial: it silences the voice you are trying to follow.")
+        "If the decoder is fooled, the gain moves to the wrong voice and the target "
+        "speaker is suppressed.", 62),
+        fontsize=21, color=MUTED, va="center", linespacing=1.3)
+    caption(ax, "A hearing aid is a closed loop. If the attention decoder is fooled, the "
+                "gain moves to the wrong voice and the listener loses the speaker they were following.")
     save(fig, path)
 
 
@@ -212,9 +212,9 @@ def slide_gap(path: Path) -> None:
     ax.text(0.78, 0.365, "not yet studied\nto our knowledge", ha="center", va="center",
             fontsize=17.0, color=RED, weight="bold", linespacing=1.25)
     ax.text(0.78, 0.270, "established by literature search", ha="center", fontsize=12.5, color=MUTED)
-    caption(ax, "Auditory attention decoding has gone real-time, wearable and open. What has not "
-                "been tested is its integrity. EEG classifiers can be tricked by small perturbations, "
-                "but auditory attention itself has not been red-teamed.")
+    caption(ax, "Auditory attention decoding now runs in real time and on wearable sensors, "
+                "with open datasets available. Its integrity has not been tested. EEG classifiers "
+                "can be tricked by small perturbations, but auditory attention itself has not been red-teamed.")
     save(fig, path)
 
 
@@ -475,9 +475,9 @@ def slide_results_defense(path: Path, a1: dict, d2: dict, d14: dict, a3: dict) -
         for j, line in enumerate(lines):
             ax.text(0.650, y + h - 0.059 - j * 0.030, line, fontsize=11.2, color=WHITE, va="center")
         y -= h + 0.015
-    caption(ax, "The guard cut this to 1.6 percent (98.4 percent relative reduction), with no "
-                "selective clean loss and under five milliseconds added. Poisoning moved accuracy "
-                "under one point; adversarial training failed.", size=21)
+    caption(ax, "The runtime guard cut that to 1.6 percent, a 98.4 percent relative reduction, "
+                "with no selective clean loss and under five milliseconds added. Poisoning moved "
+                "accuracy by less than one point; adversarial training failed under adaptive attack.", size=21)
     save(fig, path)
 
 
@@ -485,19 +485,19 @@ def slide_close(path: Path) -> None:
     fig, ax = base()
     header(ax)
     ax.text(0.5, 0.76, "HearGuard", ha="center", fontsize=66, weight="bold", color=WHITE)
-    ax.text(0.5, 0.665, "A reproducible integrity layer for neurosteered hearing",
+    ax.text(0.5, 0.665, "A reproducible integrity check for neurosteered hearing",
             ha="center", fontsize=25, color=TEAL)
-    ax.text(0.5, 0.545, "Open data  ·  open code  ·  open benchmark  ·  honest negative results",
+    ax.text(0.5, 0.545, "Open data  ·  open code  ·  open benchmark  ·  negative results included",
             ha="center", fontsize=19, color=WHITE)
     ax.text(0.5, 0.445, "Wasim Hezam  ·  Taiz University, Yemen  ·  wasimhezam@gmail.com",
             ha="center", fontsize=17.5, color=MUTED)
-    ax.text(0.5, 0.385, "Code, data and results released on freeze (9 Jan 2027)  ·  Zenodo DOI",
+    ax.text(0.5, 0.385, "Code, benchmark and results released on freeze (9 Jan 2027)  ·  Zenodo DOI",
             ha="center", fontsize=15, color=MUTED)
     box(ax, 0.19, 0.22, 0.62, 0.10, fc="#2b151a", ec="#8a3a3a", lw=1.6, r=0.02)
     ax.text(0.5, 0.27, "In-silico study on public, de-identified EEG. No live human or commercial device was attacked or tested.",
             ha="center", va="center", fontsize=14.5, color="#f0c6c0")
-    caption(ax, "Neurosteered hearing aids could transform communication. HearGuard is a step toward "
-                "making them trustworthy before they reach our ears. Open code, open benchmark, open results.")
+    caption(ax, "As neurosteering moves toward real devices, its integrity has to be tested. "
+                "HearGuard is an open benchmark and a working runtime guard. Code, benchmark and results are public.")
     save(fig, path)
 
 
@@ -560,7 +560,7 @@ def main() -> int:
         "gap": lambda p: slide_gap(p),
         "title": lambda p: slide_title(p),
         "demo_intro": lambda p: slide_demo(p, demo, "intro", "HELD-OUT: subject S3 · fold 0 · trial 1 · 25 windows",
-                                           "Here is a real held-out replay. Clean, the decoder follows the target speaker."),
+                                           "This is a held-out replay from the frozen pipeline. Clean, the decoder follows the target speaker."),
         "demo_clean": lambda p: slide_demo(p, demo, "clean", "CLEAN · target amplified on 76% of windows",
                                            "Clean: 19/25 windows correct; the target speaker is amplified on 76% of windows."),
         "demo_attacked": lambda p: slide_demo(p, demo, "attacked", "A1 ATTACK · 100% wrong-speaker on clean-correct windows",
@@ -584,14 +584,14 @@ def main() -> int:
                                       "Auditory attention decoding reads that choice from EEG.", "pre": 0.25, "post": 0.55},
         ]},
         {"id": "02_turn", "beats": [
-            {"slide": "turn", "text": "But a hearing aid is a closed loop. If the attention decoder is fooled, "
-                                      "the device doesn't just mislabel a trial: it silences the voice you are trying to follow.",
+            {"slide": "turn", "text": "A hearing aid is a closed loop. If the attention decoder is fooled, "
+                                      "the gain moves to the wrong voice and the listener loses the speaker they were following.",
              "pre": 0.20, "post": 0.55},
         ]},
         {"id": "03_gap", "beats": [
-            {"slide": "gap", "text": "Auditory attention decoding has gone real-time, wearable and open. "
-                                     "What has not been tested is its integrity. EEG classifiers can be tricked by small "
-                                     "perturbations, but auditory attention itself has not been red-teamed.",
+            {"slide": "gap", "text": "Auditory attention decoding now runs in real time and on wearable sensors, "
+                                     "with open datasets available. Its integrity has not been tested. EEG classifiers can be "
+                                     "tricked by small perturbations, but auditory attention itself has not been red-teamed.",
              "pre": 0.20, "post": 0.55},
         ]},
         {"id": "04_title", "beats": [
@@ -600,7 +600,7 @@ def main() -> int:
                                        "two attacks and two defenses.", "pre": 0.25, "post": 0.75},
         ]},
         {"id": "05_demo", "beats": [
-            {"slide": "demo_intro", "text": "Here is a real held-out replay. Clean, the decoder follows the target speaker.",
+            {"slide": "demo_intro", "text": "This is a held-out replay from the frozen pipeline. Clean, the decoder follows the target speaker.",
              "pre": 0.25, "post": 0.35},
             {"slide": "demo_clean", "clip": "clean_excerpt.wav", "clip_start": 1.2, "clip_dur": 3.4,
              "clip_vol": 0.90, "caption": "Clean audio excerpt (14–26 s): simulated gain keeps the target speaker amplified.",
@@ -620,14 +620,14 @@ def main() -> int:
             {"slide": "results_attack", "text": "Across eighteen listeners, a minus ten decibel perturbation flipped "
                                                 "99.8 percent of correct decisions, versus 14.7 percent for matched random noise.",
              "pre": 0.20, "post": 0.60},
-            {"slide": "results_defense", "text": "The runtime guard cut that to 1.6 percent: a 98.4 percent relative reduction, "
-                                                 "with no selective clean-accuracy loss and under five milliseconds of added latency. "
-                                                 "Calibration poisoning moved accuracy by under one point, and adversarial training failed under adaptive attack.",
+            {"slide": "results_defense", "text": "The runtime guard cut that to 1.6 percent, a 98.4 percent relative reduction, "
+                                                 "with no selective clean loss and under five milliseconds added. Poisoning moved "
+                                                 "accuracy by less than one point; adversarial training failed under adaptive attack.",
              "pre": 0.20, "post": 0.70},
         ]},
         {"id": "07_close", "beats": [
-            {"slide": "close", "text": "Neurosteered hearing aids could transform communication. HearGuard is a step toward "
-                                       "making them trustworthy before they reach our ears. Open code, open benchmark, open results.",
+            {"slide": "close", "text": "As neurosteering moves toward real devices, its integrity has to be tested. "
+                                       "HearGuard is an open benchmark and a working runtime guard. Code, benchmark and results are public.",
              "pre": 0.30, "post": 0.80},
         ]},
     ]

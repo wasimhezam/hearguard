@@ -1,90 +1,111 @@
 # HearGuard
 
-**Adversarial robustness of auditory-attention neurosteering for hearing aids.**
+**An adversarial robustness audit and runtime guard for auditory-attention neurosteering.**
 
-HearGuard is an open benchmark, red-team toolkit and lightweight runtime guard for
-EEG-based auditory attention decoding (AAD) in neurosteered hearing aids. It is being
-built solo, CPU-first, on public de-identified datasets for the International BCI Award
-2027 (BCI Technology Innovation Award; eligibility to be confirmed).
+HearGuard is an open benchmark, red-team toolkit and runtime integrity check for
+EEG-based auditory attention decoding (AAD) in neurosteered hearing aids. I built it
+solo, on CPU, from public de-identified data for the International BCI Award 2027
+(BCI Technology Innovation Award).
 
-> **Status: Day 2 (19 December 2026) — preregistration frozen.** The analysis protocol
-> is frozen as `prereg-v1` (`docs/protocol.md`) before attack/defense held-out
-> evaluation. Clean M1 validation-only baselines on Fuglsang are available (see
-> `docs/day1_log.md`); confirmatory outer-test and attack/defense results are pending
-> and will be added as they are produced. Results freeze: 9 January 2027.
+**Status.** Confirmatory results are complete. Release freeze: 9 January 2027; Zenodo
+archive and public repository at freeze; award submission: 14 January 2027.
 
-## Why
+## What the study found
 
-AAD is the enabling BCI for hearing aids that amplify the voice a listener intends to
-follow. Recent work has made AAD real-time and wearable, but the integrity of the
-closed loop under adversarial interference is untested. A wrong AAD decision does not
-just mislabel a trial: it suppresses the voice the user is trying to hear.
+- Clean linear TRF decoding on Fuglsang 64-channel EEG reached **63.7%** (95% CI
+  62.1–65.4) across 18 listeners, 90 outer folds and 2 s windows.
+- A band-limited white-box PGD attack at −10 dB PSR flipped **99.8%** of clean-correct
+  decisions, against **14.7%** for matched random noise (excess 85.1 pp; H1 passed,
+  Holm p = 0.0003).
+- Poisoning 10% of a 30-trial calibration set moved accuracy by **0.71 pp**; at 20% the
+  drop was 1.60 pp. H1b was rejected.
+- Adversarial training (D1) cost 6.04 pp clean accuracy and still allowed **99.22%**
+  adaptive attack success. D1 is reported as a negative result.
+- A 12-feature runtime guard (D2) cut attack success to **1.64%** (98.35% relative
+  reduction), changed selective clean accuracy by **−0.03 pp**, abstained on 14.33% of
+  clean windows, and added **4.74 ms** median latency.
+- The pre-registered combined defense (D4) reduced attack success by **97.10%** but cost
+  5.88 pp clean selective accuracy, so **H2 was rejected** as pre-registered.
 
-HearGuard asks two questions:
+D2 meets the H2 metric gates on subject means; D4 does not. Both outcomes are reported.
 
-1. How vulnerable are lightweight AAD decoders to realistic test-time EEG perturbation
-   and calibration-data poisoning on open ear-EEG and scalp-EEG data?
-2. Can adversarial training plus a CPU-fast runtime guard reduce attack success while
-   preserving clean accuracy and real-time latency?
+## What is in the release
 
-## Planned deliverables (by 15 January 2027)
-
-- Open-source code, configs, tests and a benchmark card with fixed trial-level splits.
-- Pre-registered threat models, attack budgets, defenses and statistics.
-- Reproducible key figures and tables; archived Zenodo release.
-- Replayed hearing-aid demo (simulated gain, rendered audio) and 2-minute video.
-- 2-page award PDF.
+- Frozen confirmatory result JSONs for clean decoding, A1, A3, D1, D2 and D4.
+- The pre-registered protocol, threat model, benchmark card, data statement and
+  leakage checklist.
+- Attack, defense, replay and latency code with CPU-only configurations.
+- A held-out replay demo using the dataset's real stimulus WAVs and a simulated
+  two-source gain.
+- The two-page award PDF, its figure builder, and the video transcript.
 
 ## Repository layout
 
 ```
-src/hearguard/        Python package (data, models, attacks, defenses, eval, demo)
-configs/              YAML configs: data, model, attack, defense (draft until prereg)
-scripts/              Download, inspection, training, evaluation, reproduction
-docs/                 Protocol, threat model, data statement, leakage checklist, dual use
-tests/                Fast unit/smoke tests
-results/              Generated figures/tables (git-ignored except .gitkeep)
-data/                 Raw/processed data (git-ignored; not redistributed)
+src/hearguard/        Python package: data, models, attacks, defenses, evaluation, demo
+configs/              YAML configurations for data, model, attack and defense
+scripts/              Download, training, evaluation, statistics, figures, PDF and video
+docs/                 Protocol, threat model, data statement, benchmark card, runbook
+tests/                Unit and smoke tests
+results/              Frozen result JSONs, tables and figures
+submission/           Award PDF, transcript and release metadata
+data/                 Raw and processed data (git-ignored; not redistributed)
 ```
 
 ## Data
 
-Public datasets are downloaded from Zenodo; nothing licensed is committed here.
+All datasets are public and downloaded from Zenodo. Nothing licensed is committed to
+this repository.
 
-| Dataset | Zenodo | License | Local role |
+| Dataset | Zenodo | License | Role |
 |---|---|---|---|
-| Fuglsang et al. EEG & audio dataset for AAD | `10.5281/zenodo.1199011` (concept `1199010`) | CC-BY-NC-4.0 | Primary candidate (64-ch scalp EEG, 64 Hz preprocessed) |
-| Imperial College Ear-EEG Dataset for AAD | `10.5281/zenodo.10260082` | CC-BY-4.0 | Ear-EEG boundary/secondary (source paper: ~55% at 5 s) |
-| AASD spontaneous attention switching | `10.5281/zenodo.24460140` | CC-BY-4.0 | Optional stretch external check |
+| Fuglsang et al. EEG and audio dataset for AAD | `10.5281/zenodo.1199011` | CC-BY-NC-4.0 | Primary: 64-channel scalp EEG |
+| Imperial College Ear-EEG Dataset for AAD | `10.5281/zenodo.10260082` | CC-BY-4.0 | Ear-EEG boundary check only |
+| AASD spontaneous attention switching | `10.5281/zenodo.24460140` | CC-BY-4.0 | Optional external check, not used in primary claims |
 
-See `docs/data_statement.md` for provenance, checksums and use restrictions.
+`docs/data_statement.md` records provenance, checksums and use restrictions.
 
-## Quickstart (CPU)
+## Reproducing the analysis
 
 ```bash
 uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -e ".[dev]"
-# CPU PyTorch (2.16.0+cpu installed from the CPU wheel index / local wheel):
-# uv pip install --python .venv/bin/python torch --index-url https://download.pytorch.org/whl/cpu
 
-PYTHONPATH=src .venv/bin/python scripts/download_imperial.py
 PYTHONPATH=src .venv/bin/python scripts/download_fuglsang.py
+PYTHONPATH=src .venv/bin/python scripts/download_imperial.py
 PYTHONPATH=src .venv/bin/python -m pytest -q
 ```
 
-Network note: on this machine IPv6 to some hosts is unreliable; the download script
-forces IPv4 via `curl -4`.
+The confirmatory pipeline runs on CPU:
 
-## Integrity and dual use
+```bash
+PYTHONPATH=src .venv/bin/python scripts/run_clean.py --data fuglsang --model m1 --window 2
+PYTHONPATH=src .venv/bin/python scripts/run_a1_attacks.py --data fuglsang --window 2
+PYTHONPATH=src .venv/bin/python scripts/run_poisoning.py --data fuglsang --window 2
+PYTHONPATH=src .venv/bin/python scripts/run_d2_guard.py --data fuglsang --window 2
+PYTHONPATH=src .venv/bin/python scripts/run_d1_d4.py --data fuglsang --window 2
+PYTHONPATH=src .venv/bin/python scripts/primary_stats.py
+```
 
-- Research stress test on public, de-identified data only; no live humans, headsets,
-  hearing aids or physical attack hardware.
-- Attacks and defenses are released together; no exploit tooling or device targeting.
-- See `docs/dual_use.md`, `docs/threat_model.md` and `LICENSE` (MIT for code; datasets
-  remain under their original licenses).
+`docs/day1_log.md` records the exact command history, including the two-worker split
+used for the defense runs and the merge steps. The pre-registered protocol is
+`docs/protocol.md` (tag `prereg-v1`); the frozen results are tagged `results-v1`.
 
-## References
+Figures and the award PDF:
 
-The project's verified reference list and prior-art audit live in the project workspace
-(`review/aad-audit/prior_art.md`) and will be added here as `docs/related_work.md`
-before the results freeze.
+```bash
+PYTHONPATH=src .venv/bin/python scripts/make_schematic.py
+PYTHONPATH=src .venv/bin/python scripts/make_award_figure.py
+PYTHONPATH=src .venv/bin/python scripts/build_award_pdf.py
+```
+
+## Scope and dual use
+
+This is a research stress test on public, de-identified data. No live person, headset,
+hearing aid or physical attack hardware was used, and no clinical claim is made. Attacks
+and defenses are released together. See `docs/dual_use.md`, `docs/threat_model.md` and
+`LICENSE` (MIT for code; datasets keep their original licenses).
+
+## Contact
+
+Wasim Hezam · Taiz University, Yemen · wasimhezam@gmail.com

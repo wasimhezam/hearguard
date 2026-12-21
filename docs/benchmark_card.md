@@ -87,7 +87,7 @@ anomalies) before the held-out defense run; this development exposure is disclos
 
 ## Confirmatory results snapshot (18 subjects, 5 folds, M1, 2 s)
 
-- **Clean outer-test accuracy:** 63.68% (SD 3.69; 95% CI [62.06, 65.33]), coverage 100%.
+- **Clean outer-test accuracy:** 63.68% (SD 3.69; 95% CI [62.10, 65.39]), coverage 100%.
 - **Imperial ear-EEG clean boundary (frozen default M1 pipeline):** 52.39% (SD 2.12; 95%
   CI [51.45, 53.29], n=19; excluding `sub-000` 52.44%, excluding `sub-000`+`sub-002`
   52.55%). Near chance; boundary check only, no ear-EEG claims.
@@ -130,9 +130,9 @@ anomalies) before the held-out defense run; this development exposure is disclos
 
 ## Reproduce
 
-See `README.md` Quickstart and `docs/day1_log.md` for exact commands and outputs. Raw and
-processed datasets are not redistributed; download scripts and checksums are in `scripts/`
-and `docs/data_statement.md`. Results paths:
+See `README.md` (Reproducing the analysis) and `docs/day1_log.md` for exact commands and
+outputs. Raw and processed datasets are not redistributed; download scripts and checksums
+are in `scripts/` and `docs/data_statement.md`. Results paths:
 `results/clean/fuglsang/m1_win2s/results.json`,
 `results/attacks/fuglsang/m1_win2s/a1_results.json`, `.../a3_results.json`,
 `results/defenses/fuglsang/m1_win2s/d2_guard_results.json`,

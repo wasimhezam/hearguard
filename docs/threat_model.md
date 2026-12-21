@@ -1,9 +1,9 @@
-# Threat model — HearGuard (draft v0.1, Day 1)
+# Threat model — HearGuard (v1.0, accompanies `prereg-v1`, 19 Dec 2026)
 
 **Scope:** in-silico stress tests on public de-identified EEG. No live humans, no
 headsets, no hearing aids, no physical stimulation hardware, no commercial device
 targeting. This document is a research threat model that motivates defenses; it is not
-an exploit guide and will be published with the defenses.
+an exploit guide and is released with the defenses.
 
 ## 1. Asset and harm
 
@@ -46,6 +46,7 @@ user hears (influence).
 
 ## 5. Claims boundary
 
-We will claim results only for the data, models, budgets and attacks evaluated. "First"
-claims are bounded to the literature searched through 17 Dec 2026 and will be re-checked.
-The physical feasibility of A1/A2 is future work requiring hardware and ethics approval.
+Results are claimed only for the data, models, budgets and attacks evaluated. Novelty
+claims are bounded to the literature searched through 17 Dec 2026 and re-checked at the
+9 Jan 2027 freeze. The physical feasibility of A1/A2 is future work requiring hardware
+and ethics approval.

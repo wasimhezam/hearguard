@@ -1,11 +1,12 @@
 # Data statement — HearGuard
 
-**Status:** Day 2 draft (19 Dec 2026); final lock on Day 3 (20 Dec 2026). No dataset is redistributed by
-this repository. **Primary-dataset decision (pre-freeze):** the source paper for the
-Imperial ear-EEG data reports only ~55% mean AAD accuracy at 5 s, below the pre-registered
-G1 clean-accuracy gate; the protocol therefore designates Fuglsang (64-ch scalp EEG) as
-primary candidate and Imperial as the ear-EEG boundary/secondary dataset, with the formal
-G1 gate applied to validation-only clean accuracy before test evaluation.
+**Status:** final for the 9 Jan 2027 release (data checks completed 18–21 Dec 2026).
+No dataset is redistributed by this repository. **Primary-dataset decision:** the
+source paper for the Imperial ear-EEG data reports only ~55% mean AAD accuracy at 5 s,
+below the pre-registered G1 clean-accuracy gate; the protocol therefore designates
+Fuglsang (64-ch scalp EEG) as the primary dataset and Imperial as the ear-EEG boundary
+check, with the formal G1 gate applied to validation-only clean accuracy before test
+evaluation.
 
 ## 1. Imperial College Ear-EEG Dataset for Auditory Attention Decoding
 
@@ -18,7 +19,7 @@ G1 gate applied to validation-only clean accuracy before test evaluation.
 | Creators | Thornton, Michael (Imperial College London); Reichenbach, Tobias (FAU); Mandic, Danilo (Imperial College London) |
 | Source paper | arXiv `2401.05187` — "Comparison of linear and nonlinear methods for decoding selective attention to speech from ear-EEG recordings" (Thornton, Mandic, Reichenbach) |
 | Published accuracy | Source paper reports mean AAD accuracy **~55% at 5 s segments** (all 18 participants had significant onset-envelope markers; CNN-based backward models lowest, CCA highest, differences mostly non-significant). Preprocessing in the paper: 64 Hz, 0.5 Hz high-pass, Biesmans auditory-filterbank envelope and half-wave-rectified derivative "onset envelope"; onset features outperformed raw temporal envelope. |
-| Participants | **19 subjects in the HDF5** (`sub-000`…`sub-018`); the source paper abstract reports 18 participants — discrepancy to report; sensitivity analyses excluding `sub-000` and the incomplete `sub-002` planned |
+| Participants | **19 subjects in the HDF5** (`sub-000`…`sub-018`); the source paper abstract reports 18 participants — discrepancy noted; sensitivity analyses excluding `sub-000` and the incomplete `sub-002` are reported in the benchmark card |
 | Signal | 2 ear-EEG channels (`left_ear`, `right_ear`); 256 Hz; units arbitrary (per-trial RMS ≈ 1.0, peaks up to ≈ 22; not µV) |
 | Task | Diotic two-talker listening: attend to one narrator while ignoring the other; 16 trials per subject |
 | Trials | 19 × 16 = 304 slots; **303 non-empty** (`sub-002/trial_01` has shape `(2, 0)`); durations 134.6–240.0 s |
@@ -60,12 +61,13 @@ preprocessed archive already includes EEG and aligned envelopes.
 ## 3. Optional external check: AASD
 
 `10.5281/zenodo.24460140`, CC-BY-4.0, 18 participants, 60 × 60 s trials with spontaneous
-button-press attention switches; processed EEG 1,872.6 MB. Sampling rate/channel count
-must be confirmed before use. Only if the Day-19 gate allows.
+button-press attention switches; processed EEG 1,872.6 MB. Not used in the confirmatory
+analysis; no claims rely on it.
 
-## 4. What we will not do
+## 4. What this project does not do
 
-- No new human-subject data collection; no IRB submission expected (confirm institution).
+- No new human-subject data collection and no institutional review board submission; the
+  study uses public, de-identified data.
 - No redistribution of dataset files; only code, configs, manifests and derived
   (non-reconstructive) aggregate results.
 - No commercial use of the CC-BY-NC-4.0 dataset.

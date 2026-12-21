@@ -1,8 +1,8 @@
 # Dual-use statement
 
 HearGuard studies whether EEG-based auditory attention decoding (AAD) can be
-manipulated, and how to defend it. Because the same knowledge could be misused, we
-commit to the following.
+manipulated, and how to defend it. Because the same knowledge could be misused, I keep
+to the following rules.
 
 ## What this project is
 - A research stress test of AAD algorithms on **public, de-identified** EEG datasets.
@@ -27,5 +27,5 @@ commit to the following.
 ## Framing
 The project's goal is trustworthy neurosteering: users, clinicians and regulators should
 be able to know when an attention decoder is reliable and to keep the device in a safe
-state when it is not. Reported results will state their limits, including that all
-attacks here are in silico and that physical feasibility is untested.
+state when it is not. Reported results state their limits, including that all attacks
+here are in silico and that physical feasibility is untested.
