@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.enums import TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import cm
@@ -175,19 +175,22 @@ def build() -> Path:
         "h2": ParagraphStyle("h2", fontName="LibSans-Bold", fontSize=9.1, leading=10.7,
                              textColor=NAVY, spaceBefore=3.3, spaceAfter=1.2),
         "body": ParagraphStyle("body", fontName="LibSans", fontSize=BODY, leading=LEAD,
-                               textColor=colors.black, spaceAfter=1.7),
+                               textColor=colors.black, spaceAfter=1.7,
+                               alignment=TA_JUSTIFY),
         "bullet": ParagraphStyle("bullet", fontName="LibSans", fontSize=BODY, leading=LEAD,
-                                 leftIndent=8.5, bulletIndent=1.2, spaceAfter=1.0),
+                                 leftIndent=8.5, bulletIndent=1.2, spaceAfter=1.0,
+                                 alignment=TA_JUSTIFY),
         "summary": ParagraphStyle("summary", fontName="LibSans", fontSize=BODY + 0.2,
                                   leading=LEAD + 0.35, textColor=colors.black,
                                   backColor=LIGHT, borderPadding=(3.8, 4.4, 3.8, 4.4),
-                                  spaceBefore=1.5, spaceAfter=3.2),
+                                  spaceBefore=1.5, spaceAfter=3.2,
+                                  alignment=TA_JUSTIFY),
         "caption": ParagraphStyle("caption", fontName="LibSans", fontSize=6.65,
                                   leading=7.9, textColor=GREY, spaceBefore=1.2,
-                                  spaceAfter=1.8),
+                                  spaceAfter=1.8, alignment=TA_JUSTIFY),
         "ref": ParagraphStyle("ref", fontName="LibSans", fontSize=6.1, leading=7.25,
                               leftIndent=10, firstLineIndent=-10, spaceAfter=0.05,
-                              textColor=colors.black),
+                              textColor=colors.black, alignment=TA_JUSTIFY),
         "cell": ParagraphStyle("cell", fontName="LibSans", fontSize=6.8, leading=7.9),
         "cellb": ParagraphStyle("cellb", fontName="LibSans-Bold", fontSize=6.8, leading=7.9),
         "cellh": ParagraphStyle("cellh", fontName="LibSans-Bold", fontSize=6.8, leading=7.9,
