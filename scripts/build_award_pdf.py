@@ -77,6 +77,20 @@ def ci_pct(block: dict, d: int = 1) -> str:
 
 
 def build() -> Path:
+    github_url = os.environ.get(
+        "HEARGUARD_GITHUB_URL", "https://github.com/wasimhezam/hearguard"
+    ).strip()
+    github_display = github_url.replace("https://", "").replace("http://", "").rstrip("/")
+    zenodo_doi = os.environ.get("HEARGUARD_ZENODO_DOI", "").strip()
+    for prefix in ("https://doi.org/", "http://doi.org/", "doi:"):
+        if zenodo_doi.lower().startswith(prefix):
+            zenodo_doi = zenodo_doi[len(prefix):]
+    if (not zenodo_doi.startswith("10.5281/zenodo.")
+            or "XXXX" in zenodo_doi.upper()):
+        raise SystemExit(
+            "Set HEARGUARD_ZENODO_DOI to the reserved Zenodo DOI "
+            "(10.5281/zenodo.…) before building the award PDF."
+        )
     clean = load("clean/fuglsang/m1_win2s/results.json")
     a1 = load("attacks/fuglsang/m1_win2s/a1_results.json")
     a3 = load("attacks/fuglsang/m1_win2s/a3_results.json")
@@ -212,8 +226,9 @@ def build() -> Path:
     story.append(P(
         "<b>Wasim Hezam</b> · Taiz University, Yemen · "
         "wasimhezam@gmail.com · <b>International BCI Award 2027</b>, BCI Technology "
-        "Innovation Award<br/>Results freeze: 9 Jan 2027 · Submission: 14 Jan 2027 · "
-        "Code, configurations, results and benchmark card released at freeze (Zenodo DOI)",
+        "Innovation Award<br/>Results freeze: 23 Dec 2026 · Submission: 23 Dec 2026<br/>"
+        f"Code, configurations, results and benchmark card: {github_display} · "
+        f"Zenodo DOI {zenodo_doi}",
         "meta"))
     story.append(Spacer(1, 2.6))
 
@@ -508,7 +523,7 @@ def build() -> Path:
     story.append(P(
         f"<b>Status.</b> Confirmatory Fuglsang runs are complete: A1/H1 passed, A3/H1b "
         f"rejected, D2 strong secondary, D1 negative, D4/H2 {d4_verdict} as "
-        f"pre-registered. {imp_txt} Release freeze: 9 Jan 2027; submission: 14 Jan 2027. "
+        f"pre-registered. {imp_txt} Release freeze: 23 Dec 2026; submission: 23 Dec 2026. "
         f"The study was conducted independently with public data and CPU-only tools; "
         f"no new human subjects, clinic or GPU were used."))
 

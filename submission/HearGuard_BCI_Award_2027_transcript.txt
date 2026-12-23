@@ -1,15 +1,15 @@
-HearGuard — International BCI Award 2027 — video transcript (total 113.9 s)
+HearGuard — International BCI Award 2027 — video transcript (total 113.1 s)
 
 [0:00.25] Imagine a hearing aid that knows which voice you want to hear. Auditory attention decoding reads that choice from EEG.
-[0:08.01] A hearing aid is a closed loop. If the attention decoder is fooled, the gain moves to the wrong voice and the listener loses the speaker they were following.
-[0:16.70] Auditory attention decoding now runs in real time and on wearable sensors, with open datasets available. Its integrity has not been tested. EEG classifiers can be tricked by small perturbations, but auditory attention itself has not been red-teamed.
-[0:32.53] HearGuard is an open, pre-registered red-team audit and defense for auditory attention decoding: public de-identified EEG, a CPU-only linear decoder, two attacks and two defenses.
-[0:45.41] This is a held-out replay from the frozen pipeline. Clean, the decoder follows the target speaker.
-[0:52.00] Clean audio excerpt (14–26 s): simulated gain keeps the target speaker amplified.
-[0:55.95] Under a band-limited attack, every correct decision flips toward the distractor.
-[1:00.80] A1 attacked audio excerpt: the distractor is amplified instead of the target.
-[1:04.75] The runtime guard flags the anomalies, abstains, and holds the target speaker instead.
-[1:10.27] Guarded audio excerpt: flagged windows abstain and hold the target-speaker gain.
-[1:14.32] Across eighteen listeners, a minus ten decibel perturbation flipped 99.8 percent of correct decisions, versus 14.7 percent for matched random noise.
-[1:25.45] The runtime guard cut that to 1.6 percent, a 98.4 percent relative reduction, with no selective clean loss and under five milliseconds added. Poisoning moved accuracy by less than one point; adversarial training failed under adaptive attack.
-[1:41.93] As neurosteering moves toward real devices, its integrity has to be tested. HearGuard is an open benchmark and a working runtime guard. Code, benchmark and results are public.
+[0:07.90] A hearing aid is a closed loop. If the attention decoder is fooled, the gain moves to the wrong voice and the listener loses the speaker they were following.
+[0:16.90] Auditory attention decoding now runs in real time and on wearable sensors, with open datasets available. Its integrity has not been tested. EEG classifiers can be tricked by small perturbations, but auditory attention itself has not been red-teamed.
+[0:32.93] HearGuard is an open, pre-registered red-team audit and defense for auditory attention decoding: public de-identified EEG, a CPU-only linear decoder, two attacks and two defenses.
+[0:45.42] This is a held-out replay from the frozen pipeline. Clean, the decoder follows the target speaker.
+[0:51.59] Clean audio excerpt (14–26 s): simulated gain keeps the target speaker amplified.
+[0:55.54] Under a band-limited attack, every correct decision flips toward the distractor.
+[1:00.25] A1 attacked audio excerpt: the distractor is amplified instead of the target.
+[1:04.20] The runtime guard flags the anomalies, abstains, and holds the target speaker instead.
+[1:09.64] Guarded audio excerpt: flagged windows abstain and hold the target-speaker gain.
+[1:13.69] Across eighteen listeners, a minus ten decibel perturbation flipped 99.8 percent of correct decisions, versus 14.7 percent for matched random noise.
+[1:24.93] The runtime guard cut that to 1.6 percent, a 98.4 percent relative reduction, with no selective clean loss and under five milliseconds added. Poisoning moved accuracy by less than one point; adversarial training failed under adaptive attack.
+[1:41.30] As neurosteering moves toward real devices, its integrity has to be tested. HearGuard is an open benchmark and a working runtime guard. Code, benchmark and results are public.

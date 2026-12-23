@@ -481,7 +481,26 @@ def slide_results_defense(path: Path, a1: dict, d2: dict, d14: dict, a3: dict) -
     save(fig, path)
 
 
+def release_links() -> tuple[str, str]:
+    github_url = os.environ.get(
+        "HEARGUARD_GITHUB_URL", "https://github.com/wasimhezam/hearguard"
+    ).strip()
+    github_display = github_url.replace("https://", "").replace("http://", "").rstrip("/")
+    zenodo_doi = os.environ.get("HEARGUARD_ZENODO_DOI", "").strip()
+    for prefix in ("https://doi.org/", "http://doi.org/", "doi:"):
+        if zenodo_doi.lower().startswith(prefix):
+            zenodo_doi = zenodo_doi[len(prefix):]
+    if (not zenodo_doi.startswith("10.5281/zenodo.")
+            or "XXXX" in zenodo_doi.upper()):
+        raise SystemExit(
+            "Set HEARGUARD_ZENODO_DOI to the reserved Zenodo DOI "
+            "(10.5281/zenodo.…) before building the award video."
+        )
+    return github_display, zenodo_doi
+
+
 def slide_close(path: Path) -> None:
+    github_display, zenodo_doi = release_links()
     fig, ax = base()
     header(ax)
     ax.text(0.5, 0.76, "HearGuard", ha="center", fontsize=66, weight="bold", color=WHITE)
@@ -491,7 +510,9 @@ def slide_close(path: Path) -> None:
             ha="center", fontsize=19, color=WHITE)
     ax.text(0.5, 0.445, "Wasim Hezam  ·  Taiz University, Yemen  ·  wasimhezam@gmail.com",
             ha="center", fontsize=17.5, color=MUTED)
-    ax.text(0.5, 0.385, "Code, benchmark and results released on freeze (9 Jan 2027)  ·  Zenodo DOI",
+    ax.text(0.5, 0.402, f"Code, benchmark and results: {github_display}",
+            ha="center", fontsize=15, color=MUTED)
+    ax.text(0.5, 0.352, f"Zenodo DOI {zenodo_doi}",
             ha="center", fontsize=15, color=MUTED)
     box(ax, 0.19, 0.22, 0.62, 0.10, fc="#2b151a", ec="#8a3a3a", lw=1.6, r=0.02)
     ax.text(0.5, 0.27, "In-silico study on public, de-identified EEG. No live human or commercial device was attacked or tested.",

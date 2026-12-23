@@ -1,8 +1,8 @@
-# HearGuard benchmark card (v1.0, 21 Dec 2026)
+# HearGuard benchmark card (v1.0, 23 Dec 2026)
 
-**Status:** confirmatory benchmark card; primary numbers are from the pre-registered
-(`prereg-v1`) confirmatory runs (D1/D4 completed 21 Dec 2026) and remain provisional
-until the 9 Jan 2027 results freeze.
+**Status:** final confirmatory benchmark card; primary numbers are from the
+pre-registered (`prereg-v1`) confirmatory runs (D1/D4 completed 21 Dec 2026) and are
+frozen as of the 23 Dec 2026 results freeze.
 **Scope:** in-silico stress test of EEG-based auditory attention decoding (AAD) on public,
 de-identified data. No live hardware, no human testing, no clinical claim.
 

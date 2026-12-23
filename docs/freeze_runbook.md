@@ -1,10 +1,10 @@
-# HearGuard freeze-day runbook — 9 January 2027
+# HearGuard freeze-day runbook — 23 December 2026
 
 **Hard rule:** after the freeze, do **not** add experiments, change results, retune
 models or alter frozen numbers. The only permitted work is verification, release
 packaging, link insertion and submission preparation.
 
-**Dates:** results freeze **2027-01-09** · submit **2027-01-14** · deadline
+**Dates:** results freeze **2026-12-23** · submit **2026-12-23** · deadline
 **2027-01-15** · email **submit@bci-award.com**.
 
 ## 0. Preconditions
@@ -45,11 +45,11 @@ adversarial / attack / robustness / security / poisoning; neural steering ×
 adversarial EEG; EEG-BCI security). Screen titles/abstracts for any AAD-specific
 threat model, attack, poisoning or defense benchmark.
 
-Append a dated **§6 Freeze-day re-check (9 Jan 2027)** to `prior_art.md` with the
+Append a dated **§6 Freeze-day re-check (23 Dec 2026)** to `prior_art.md` with the
 queries, hit counts and conclusion. If no new AAD-specific security study exists,
 keep the novelty statement bounded as:
 
-> "To our knowledge, based on the databases and terms above, as of 9 January 2027,
+> "To our knowledge, based on the databases and terms above, as of 23 December 2026,
 > no AAD-specific adversarial/security benchmark or defense has been reported."
 
 If a relevant paper is found, do not hide it: revise the novelty claim and citation
@@ -66,7 +66,7 @@ list, then re-run the citation verifier.
    overrides (add them if not yet wired):
    ```bash
    export HEARGUARD_GITHUB_URL="https://github.com/wasimhezam/hearguard"
-   export HEARGUARD_ZENODO_DOI="10.5281/zenodo.XXXXXXX"
+   export HEARGUARD_ZENODO_DOI="10.5281/zenodo.25556960"
    PYTHONPATH=src .venv/bin/python scripts/build_award_pdf.py
    PYTHONPATH=src .venv/bin/python scripts/build_award_video.py
    ```
@@ -85,8 +85,8 @@ list, then re-run the citation verifier.
 6. Commit the final PDF/transcript/docs; create the annotated tag:
    ```bash
    git add -A
-   git commit -m "Freeze HearGuard v1.0 results and award artifacts (9 Jan 2027)"
-   git tag -a results-v1 -m "HearGuard results freeze v1.0 (9 Jan 2027)"
+   git commit -m "Freeze HearGuard v1.0 results and award artifacts (23 Dec 2026)"
+   git tag -a results-v1 -m "HearGuard results freeze v1.0 (23 Dec 2026)"
    git push origin master --tags
    ```
 7. Generate the final archive from the tag and upload it to the Zenodo draft:
@@ -98,7 +98,7 @@ list, then re-run the citation verifier.
 8. If publication changes the DOI/URL after the PDF was built, rebuild once with
    the verified values, re-verify, and upload the corrected PDF to the same record.
 
-## 4. Submission (14 Jan 2027)
+## 4. Submission (23 Dec 2026)
 
 - Email **submit@bci-award.com** with:
   - `submission/HearGuard_BCI_Award_2027.pdf`

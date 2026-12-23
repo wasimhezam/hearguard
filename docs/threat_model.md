@@ -48,5 +48,5 @@ user hears (influence).
 
 Results are claimed only for the data, models, budgets and attacks evaluated. Novelty
 claims are bounded to the literature searched through 17 Dec 2026 and re-checked at the
-9 Jan 2027 freeze. The physical feasibility of A1/A2 is future work requiring hardware
+23 Dec 2026 freeze. The physical feasibility of A1/A2 is future work requiring hardware
 and ethics approval.

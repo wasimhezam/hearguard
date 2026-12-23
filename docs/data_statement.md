@@ -1,6 +1,6 @@
 # Data statement — HearGuard
 
-**Status:** final for the 9 Jan 2027 release (data checks completed 18–21 Dec 2026).
+**Status:** final for the 23 Dec 2026 release (data checks completed 18–21 Dec 2026).
 No dataset is redistributed by this repository. **Primary-dataset decision:** the
 source paper for the Imperial ear-EEG data reports only ~55% mean AAD accuracy at 5 s,
 below the pre-registered G1 clean-accuracy gate; the protocol therefore designates

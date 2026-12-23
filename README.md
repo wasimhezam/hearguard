@@ -7,8 +7,12 @@ EEG-based auditory attention decoding (AAD) in neurosteered hearing aids. I buil
 solo, on CPU, from public de-identified data for the International BCI Award 2027
 (BCI Technology Innovation Award).
 
-**Status.** Confirmatory results are complete. Release freeze: 9 January 2027; Zenodo
-archive and public repository at freeze; award submission: 14 January 2027.
+**Status.** Confirmatory results are complete. Release freeze: 23 December 2026;
+public repository and Zenodo archive released on 23 December 2026; award submission:
+23 December 2026.
+
+**Repository:** <https://github.com/wasimhezam/hearguard> · **Zenodo archive:**
+<https://doi.org/10.5281/zenodo.25556960>
 
 ## What the study found
 

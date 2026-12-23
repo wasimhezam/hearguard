@@ -11,27 +11,35 @@
     "account_url": "https://github.com/wasimhezam",
     "ssh_auth_verified": true,
     "planned_repo_url": "https://github.com/wasimhezam/hearguard",
-    "visibility_until_freeze": "private",
+    "visibility_until_freeze": "private until 2026-12-23",
     "repo_created": true,
     "remote_verified": true,
     "default_branch": "master",
     "pushed_utc": "2026-12-21T10:39:12Z",
-    "make_public_on": "2027-01-09",
+    "make_public_on": "2026-12-23",
     "initial_pushed_commit": "e2c748f6adaaaab761c6a481c3eeb81c93c5ab97",
     "pushed_commits": [
       "e2c748f6adaaaab761c6a481c3eeb81c93c5ab97",
-      "ef547c9b41ed091511067c9e47f5d0b2de1ddf8c"
-    ]
+      "ef547c9b41ed091511067c9e47f5d0b2de1ddf8c",
+      "c3dd7b832e61942decd548cb69652bd677f9604e",
+      "f47c882adf54be11ecfa075df96c5f726881ae3c"
+    ],
+    "visibility": "public",
+    "public_verified_utc": "2026-12-23T07:39:00Z",
+    "repo_url": "https://github.com/wasimhezam/hearguard"
   },
   "zenodo": {
-    "policy": "Keep generic 'released on freeze · Zenodo DOI' wording in PDF/video until the 9 Jan 2027 freeze upload; insert the real DOI at the freeze rebuild.",
-    "record_exists": false,
-    "token_configured": false
+    "policy": "Reserve the Zenodo DOI, insert the final GitHub URL and DOI in the PDF/video, then upload and publish the results-v1 archive on 23 Dec 2026.",
+    "record_exists": true,
+    "token_configured": false,
+    "doi": "10.5281/zenodo.25556960",
+    "upload_url": "https://zenodo.org/uploads/25556960",
+    "doi_reserved_on": "2026-12-23"
   },
   "award": {
     "category": "BCI Technology Innovation Award",
-    "results_freeze": "2027-01-09",
-    "submission_target": "2027-01-14",
+    "results_freeze": "2026-12-23",
+    "submission_target": "2026-12-23",
     "deadline": "2027-01-15",
     "email": "submit@bci-award.com"
   },
@@ -43,8 +51,12 @@
     "not_found": 0,
     "retracted": 0,
     "response_status": "complete",
-    "report": "/home/wasim/review/aad-audit/citation-report-freeze-prelim.json",
-    "final_recheck_due": "2027-01-09"
+    "report": "/home/wasim/review/aad-audit/citation-report-freeze.json",
+    "final_recheck_utc": "2026-12-23T07:39:49Z"
   },
-  "freeze_runbook": "docs/freeze_runbook.md"
+  "freeze_runbook": "docs/freeze_runbook.md",
+  "prior_art": {
+    "final_recheck_on": "2026-12-23",
+    "conclusion": "No AAD-specific adversarial/security benchmark or defense found as of 23 Dec 2026."
+  }
 }
