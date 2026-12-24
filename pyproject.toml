@@ -7,13 +7,13 @@ name = "hearguard"
 version = "1.0.0"
 description = "Adversarial-robustness benchmark and lightweight guard for auditory-attention neurosteering"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Wasim Hezam", email = "wasimhezam@gmail.com" }]
 dependencies = [
   "numpy",
   "scipy",
-  "scikit-learn",
+  "scikit-learn>=1.10",
   "h5py",
   "matplotlib",
   "pandas",
