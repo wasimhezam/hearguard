@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "HearGuard: Adversarial Robustness Audit and Runtime Guard for Auditory-Attention Neurosteering"
+message: "If you use HearGuard, its benchmark, or the runtime guard in your research, please cite this software release using the metadata below."
+type: software
+authors:
+  - family-names: Hezam
+    given-names: Wasim
+    affiliation: "Department of Computer Science, Taiz University"
+    email: wasimhezam@gmail.com
+    orcid: "https://orcid.org/0009-0000-4477-4487"
+repository-code: "https://github.com/wasimhezam/hearguard"
+url: "https://github.com/wasimhezam/hearguard"
+doi: "10.5281/zenodo.25556960"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-23"
+keywords:
+  - eeg
+  - auditory-attention-decoding
+  - adversarial-robustness
+  - hearing-aids
+  - neurosteering
+  - brain-computer-interface
+  - benchmark
+  - trustworthy-machine-learning

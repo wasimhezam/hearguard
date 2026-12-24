@@ -3,8 +3,8 @@
 **An adversarial robustness audit and runtime guard for auditory-attention neurosteering.**
 
 HearGuard is an open benchmark, red-team toolkit and runtime integrity check for
-EEG-based auditory attention decoding (AAD) in neurosteered hearing aids. I built it
-solo, on CPU, from public de-identified data for the International BCI Award 2027
+EEG-based auditory attention decoding (AAD) in neurosteered hearing aids. It was
+developed on CPU from public, de-identified data for the International BCI Award 2027
 (BCI Technology Innovation Award).
 
 **Status.** Confirmatory results are complete. Release freeze: 23 December 2026;
@@ -107,8 +107,35 @@ PYTHONPATH=src .venv/bin/python scripts/build_award_pdf.py
 
 This is a research stress test on public, de-identified data. No live person, headset,
 hearing aid or physical attack hardware was used, and no clinical claim is made. Attacks
-and defenses are released together. See `docs/dual_use.md`, `docs/threat_model.md` and
-`LICENSE` (MIT for code; datasets keep their original licenses).
+and defenses are released together. See `docs/dual_use.md`, `docs/threat_model.md`,
+`LICENSE` (MIT for code), and `NOTICE` (dataset licenses).
+
+## Author contributions
+
+**Wasim Hezam** (sole author): Conceptualization, Data curation, Formal analysis,
+Investigation, Methodology, Project administration, Software, Validation,
+Visualization, Writing – original draft, Writing – review & editing.
+
+## How to cite
+
+Cite the v1.0.0 software release:
+
+```bibtex
+@software{hezam_hearguard_2026,
+  author    = {Hezam, Wasim},
+  title     = {HearGuard: Adversarial Robustness Audit and Runtime Guard for Auditory-Attention Neurosteering},
+  month     = dec,
+  year      = 2026,
+  publisher = {Zenodo},
+  version   = {1.0.0},
+  doi       = {10.5281/zenodo.25556960},
+  url       = {https://doi.org/10.5281/zenodo.25556960}
+}
+```
+
+The DOI above resolves to version 1.0.0. The concept DOI,
+[10.5281/zenodo.25556959](https://doi.org/10.5281/zenodo.25556959), resolves to the
+latest release. Citation metadata is also in `CITATION.cff`.
 
 ## Contact
 

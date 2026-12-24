@@ -1,0 +1,6 @@
+HearGuard — license notice
+
+The MIT License in LICENSE applies to HearGuard code and documentation only.
+Datasets used by HearGuard remain under their original licenses (e.g.,
+CC-BY-4.0, CC-BY-NC-4.0) and are not redistributed in this repository.
+See docs/data_statement.md for dataset provenance and use restrictions.
